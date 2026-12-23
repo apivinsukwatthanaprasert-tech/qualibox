@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QualiBox — กล่องรวมเครื่องมือด้านคุณภาพ | ระบบติดตามของเสียและเคลมร้านค้าออนไลน์</title>
+  <!-- Google Fonts: Noto Sans Thai + Noto Serif Thai + Cormorant Garamond -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js with offline fallback built into JS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', '"Noto Serif Thai"', 'Georgia', 'serif'],
+            'thai-serif': ['"Noto Serif Thai"', '"Cormorant Garamond"', 'serif'],
+          },
+          colors: {
+            washi: '#FAF8F5',
+            linen: '#F3EFEA',
+            stoneBorder: '#E6E0D7',
+            sumi: '#2C2A27',
+            stone: '#6E685F',
+            stoneLight: '#989085',
+            matcha: '#4A6656',
+            matchaDark: '#3B5245',
+            matchaSoft: '#EEF2EF',
+            ochre: '#B5843A',
+            ochreSoft: '#FBF3E4',
+            terracotta: '#B25442',
+            terracottaSoft: '#F9EDE9',
+            indigoSoft: '#EDF1F5',
+            aiindigo: '#4A6075',
+            clayplum: '#7A6374',
+            clayplumSoft: '#F4EFF2',
+            bronze: '#9B6E41',
+            bronzeSoft: '#F9F1E8',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      color: #2C2A27;
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-brand {
+      font-family: 'Cormorant Garamond', 'Noto Serif Thai', Georgia, serif;
+      letter-spacing: 0.02em;
+    }
+    .font-editorial {
+      font-family: 'Noto Serif Thai', 'Cormorant Garamond', Georgia, serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Minimal Japanese Card */
+    .qb-card {
+      background: #FFFFFF;
+      border: 1px solid #E6E0D7;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(44, 42, 39, 0.03);
+    }
+    .qb-card-soft {
+      background: #F3EFEA;
+      border: 1px solid #E6E0D7;
+      border-radius: 16px;
+    }
+    .qb-tab {
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .qb-tab.active {
+      background-color: #4A6656;
+      color: #FFFFFF;
+    }
+
+    /* Subtle KPI pulse on update */
+    @keyframes kpiPulse {
+      0% { transform: scale(1); background-color: #EEF2EF; }
+      50% { transform: scale(1.015); background-color: #EEF2EF; }
+      100% { transform: scale(1); background-color: #FFFFFF; }
+    }
+    .kpi-updated {
+      animation: kpiPulse 0.6s ease;
+    }
+
+    input, select, textarea {
+      font-family: 'Noto Sans Thai', system-ui, sans-serif;
+      line-height: 1.6;
+    }
+
+    @media print {
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      header, nav, footer, .no-print, #kpiStrip, #toastContainer, #caseModal, #waitlistModal { display: none !important; }
+      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .qb-card { box-shadow: none !important; border: 1px solid #D1D5DB !important; }
+    }
+
+    /* Subtle geometric paper texture dot */
+    .washi-hero-bg {
+      background-image: radial-gradient(#E6E0D7 0.7px, transparent 0.7px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: OFFICIAL LANDING PAGE (Minimal Japanese Warm White)           -->
+  <!-- ===================================================================== -->
+  <div id="view-landing" class="min-h-screen flex flex-col">
+    <!-- Sticky Minimal Navbar -->
+    <header class="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E6E0D7]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <!-- Logo -->
+        <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+          <svg class="w-8 h-8 text-[#4A6656]" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="4" y="8" width="22" height="22" rx="3" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10 8V6C10 4.89543 10.8954 4 12 4H30C31.1046 4 32 4.89543 32 6V24C32 25.1046 31.1046 26 30 26H26" stroke="#989085" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M10 19H20M15 14V24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span class="font-brand text-2xl font-semibold text-[#2C2A27] leading-none">QualiBox</span>
+        </a>
+
+        <!-- Desktop Links -->
+        <nav class="hidden md:flex items-center gap-7 text-sm text-[#6E685F] font-medium">
+          <a href="#about" class="hover:text-[#2C2A27] transition">เกี่ยวกับ QualiBox</a>
+          <a href="#toolbox" class="hover:text-[#2C2A27] transition">เครื่องมือในกล่อง</a>
+          <a href="#steps" class="hover:text-[#2C2A27] transition">ขั้นตอนใช้งาน</a>
+          <a href="#pricing-landing" class="hover:text-[#2C2A27] transition">แพ็กเกจ</a>
+        </nav>
+
+        <!-- Primary Action -->
+        <button type="button" class="js-open-sandbox px-4 sm:px-5 py-2 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-xs sm:text-sm font-medium transition cursor-pointer shrink-0">
+          ทดลองใช้งาน Demo
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="top" class="washi-hero-bg border-b border-[#E6E0D7]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <!-- Left Copy -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E6E0D7] text-xs font-medium text-[#6E685F]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#4A6656]"></span>
+              QualiBox · กล่องรวมเครื่องมือด้านคุณภาพ
+            </div>
+
+            <h1 class="font-editorial text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#2C2A27] leading-[1.35] tracking-tight">
+              จัดระเบียบปัญหาของเสีย เคลม และคุณภาพสินค้าให้อยู่ในกล่องเดียว
+            </h1>
+
+            <p class="text-sm sm:text-base text-[#6E685F] leading-[1.85] max-w-xl">
+              กล่องรวมเครื่องมือด้านคุณภาพสำหรับเจ้าของร้านค้าออนไลน์และ SME ไทย ออกแบบจากประสบการณ์วิศวกรรมคุณภาพจริง เพื่อช่วยให้คุณเห็นยอดเงินเคลมค้าง ติดตามเอกสาร และตัดสินใจได้ไวขึ้น — ทดลองกรอกเคสได้ทันทีบนเว็บ ไม่ต้องส่งไฟล์ตัวอย่างไปมา
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+              <button type="button" class="js-open-sandbox px-7 py-3.5 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2">
+                <span>ทดลองใช้งาน Demo Sandbox</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <a href="#pricing-landing" class="px-7 py-3.5 rounded-full bg-white hover:bg-[#F3EFEA] text-[#2C2A27] border border-[#E6E0D7] text-sm font-medium transition text-center">
+                ดูแพ็กเกจและราคา
+              </a>
+            </div>
+
+            <p class="text-xs text-[#989085] pt-1">
+              ไม่ต้องสมัครสมาชิก &nbsp;·&nbsp; ไม่ต้องดาวน์โหลด &nbsp;·&nbsp; ข้อมูลจำลอง 100%
+            </p>
+          </div>
+
+          <!-- Right Minimal Preview Card -->
+          <div class="lg:col-span-5">
+            <div class="qb-card p-6 sm:p-7 relative">
+              <div class="flex items-center justify-between pb-4 mb-5 border-b border-[#E6E0D7]">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[#4A6656]"></span>
+                  <span class="text-xs font-semibold text-[#6E685F] tracking-wide">QualiBox Toolbox · No.01</span>
+                </div>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#EEF2EF] text-[#4A6656] font-medium">ตัวอย่าง 2569</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3.5">
+                <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E0D7]">
+                  <div class="text-[11px] text-[#989085]">เคสตัวอย่าง</div>
+                  <div class="font-editorial text-2xl font-semibold text-[#2C2A27] mt-0.5">18 <span class="text-xs font-sans font-normal text-[#6E685F]">เคส</span></div>
+                </div>
+                <div class="p-4 rounded-xl bg-[#F9EDE9] border border-[#E6D1CB]">
+                  <div class="text-[11px] text-[#B25442]">เกินกำหนดส่ง</div>
+                  <div class="font-editorial text-2xl font-semibold text-[#B25442] mt-0.5">2 <span class="text-xs font-sans font-normal">ฉบับ</span></div>
+                </div>
+                <div class="col-span-2 p-4 rounded-xl bg-[#FAF8F5] border border-[#E6E0D7] flex items-center justify-between">
+                  <div>
+                    <div class="text-[11px] text-[#989085]">มูลค่าความเสียหายรวม</div>
+                    <div class="font-editorial text-2xl font-semibold text-[#2C2A27] mt-0.5">20,395 <span class="text-xs font-sans font-normal text-[#6E685F]">บาท</span></div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[11px] text-[#4A6656] font-medium">เคลมคืนแล้ว</div>
+                    <div class="text-sm font-semibold text-[#4A6656]">10,840 บ. (53.2%)</div>
+                  </div>
+                </div>
+                <div class="col-span-2 p-4 rounded-xl bg-[#FBF3E4] border border-[#E8D9BC] flex items-center justify-between">
+                  <span class="text-xs font-medium text-[#9B6E41]">ยอดเคลมค้างติดตาม</span>
+                  <span class="font-editorial text-xl font-semibold text-[#B5843A]">7,685 บาท</span>
+                </div>
+              </div>
+
+              <div class="mt-5 pt-4 border-t border-[#E6E0D7] flex items-center justify-between text-xs text-[#6E685F]">
+                <span>ระบบติดตามของเสียและเคลมร้านค้าออนไลน์</span>
+                <button type="button" class="js-open-sandbox text-[#4A6656] font-semibold hover:underline cursor-pointer">ลองกดเล่น →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: About QualiBox -->
+    <section id="about" class="py-16 sm:py-20 bg-[#FAF8F5]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-2xl mb-12">
+          <div class="text-xs font-semibold tracking-widest text-[#989085] uppercase mb-2">About QualiBox</div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[#2C2A27]">ทำไมต้อง “กล่องรวมเครื่องมือด้านคุณภาพ”?</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="qb-card p-6 sm:p-7">
+            <div class="font-brand text-xl font-semibold text-[#4A6656] mb-3">01 · คัดมาเฉพาะเครื่องมือที่ใช้จริง</div>
+            <p class="text-sm text-[#6E685F] leading-[1.8]">
+              แปลงความรู้ด้านวิศวกรรมคุณภาพซัพพลายเออร์ (SQE) และการติดตามเคลม ให้เป็นฟอร์มและแดชบอร์ดภาษาไทยที่เข้าใจง่าย ไม่ซับซ้อน
+            </p>
+          </div>
+          <div class="qb-card p-6 sm:p-7">
+            <div class="font-brand text-xl font-semibold text-[#4A6656] mb-3">02 · ลองใช้ก่อนตัดสินใจสั่งซื้อ</div>
+            <p class="text-sm text-[#6E685F] leading-[1.8]">
+              เปิดให้ทดลองกรอกฟอร์ม ดูสูตรคำนวณ และดูกราฟขยับสดๆ บน Demo Sandbox ทันที ช่วยประหยัดเวลาทั้งคุณและทีมงาน
+            </p>
+          </div>
+          <div class="qb-card p-6 sm:p-7">
+            <div class="font-brand text-xl font-semibold text-[#4A6656] mb-3">03 · ข้อมูลเป็นของร้านคุณ 100%</div>
+            <p class="text-sm text-[#6E685F] leading-[1.8]">
+              ไฟล์ใช้งานจริงเป็น Excel / Google Sheets ไม่มีมาโคร ไม่ล็อกผูกขาดกับเซิร์ฟเวอร์ภายนอก จัดเก็บข้อมูลภายในร้านได้สบายใจ
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Toolbox Contents -->
+    <section id="toolbox" class="py-16 sm:py-20 bg-[#F3EFEA] border-y border-[#E6E0D7]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-2xl mb-12">
+          <div class="text-xs font-semibold tracking-widest text-[#989085] uppercase mb-2">Inside The Box</div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[#2C2A27]">เครื่องมือใน QualiBox</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Box 01: Available -->
+          <div class="qb-card p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="text-xs font-semibold text-[#4A6656]">กล่องที่ 01</span>
+                <span class="px-3 py-1 rounded-full bg-[#EEF2EF] text-[#4A6656] text-xs font-semibold">พร้อมใช้งานแล้ว</span>
+              </div>
+              <h3 class="font-editorial text-xl font-semibold text-[#2C2A27] leading-snug">
+                ระบบติดตามของเสีย เคลมลูกค้า–ขนส่ง และสารบัญเอกสารรายปี
+              </h3>
+              <p class="text-sm text-[#6E685F] mt-3 leading-[1.8]">
+                ตารางบันทึกและติดตามเคลมแบบครบวงจร พร้อมแดชบอร์ดสรุปยอดเงินเสียหาย ยอดเคลมค้าง และคะแนนความเสี่ยงคู่ค้า/บริษัทขนส่งอัตโนมัติ
+              </p>
+              <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#E6E0D7] text-xs text-[#6E685F]">
+                6 ชีตครบชุด · Excel &amp; Google Sheets · ข้อมูลจำลอง 18 เคส
+              </div>
+            </div>
+            <div class="mt-7 pt-5 border-t border-[#E6E0D7]">
+              <button type="button" class="js-open-sandbox w-full sm:w-auto px-6 py-3 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-sm font-semibold transition cursor-pointer">
+                เข้าทดลองใน Demo Sandbox →
+              </button>
+            </div>
+          </div>
+
+          <!-- Box 02: Future Cloud + AI Agent -->
+          <div class="rounded-2xl p-7 flex flex-col justify-between bg-[#F5F2EC] border border-dashed border-[#CBBFB0]">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="text-xs font-semibold text-[#6E685F]">กล่องที่ 02</span>
+                <span class="px-3 py-1 rounded-full bg-white border border-[#CBBFB0] text-[#6E685F] text-xs font-medium">ยังไม่เปิดจำหน่าย · เร็วๆ นี้</span>
+              </div>
+              <h3 class="font-editorial text-xl font-semibold text-[#2C2A27] leading-snug">
+                QualiBox Cloud + AI Agent
+              </h3>
+              <p class="text-sm text-[#6E685F] mt-3 leading-[1.8]">
+                บริการรายเดือนบนระบบ Cloud ทำงานร่วมกับผู้ช่วย AI Agent เพื่อรับแจ้งเคส วิเคราะห์สาเหตุหลัก (Root Cause) แจ้งเตือนกำหนดส่ง และสรุปรายงานคุณภาพอัตโนมัติ
+              </p>
+              <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-lg bg-white/70 border border-[#E6E0D7] text-xs text-[#989085]">
+                บริการรายเดือนในอนาคต · อยู่ระหว่างพัฒนา
+              </div>
+            </div>
+            <div class="mt-7 pt-5 border-t border-[#DED7CD]">
+              <a href="#tier3-landing" class="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 rounded-full bg-white hover:bg-[#FAF8F5] text-[#6E685F] border border-[#CBBFB0] text-sm font-medium transition">
+                ดูรายละเอียดแผนในอนาคต
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 3 Easy Steps -->
+    <section id="steps" class="py-16 sm:py-20 bg-[#FAF8F5]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-2xl mb-12">
+          <div class="text-xs font-semibold tracking-widest text-[#989085] uppercase mb-2">How It Works</div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[#2C2A27]">ขั้นตอนใช้งาน 3 ขั้นตอนง่ายๆ</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="flex gap-4 items-start">
+            <span class="w-10 h-10 rounded-full bg-[#EEF2EF] text-[#4A6656] border border-[#D4DDD7] font-brand text-xl font-bold flex items-center justify-center shrink-0">01</span>
+            <div>
+              <h3 class="text-base font-semibold text-[#2C2A27]">ทดลองกรอกเคสใน Demo Sandbox</h3>
+              <p class="text-sm text-[#6E685F] mt-1">ลองใช้งานฟอร์ม กราฟ และหน้าสรุปคู่ค้าบนเว็บด้วยข้อมูลจำลอง จนมั่นใจว่าตอบโจทย์ร้านของคุณ</p>
+            </div>
+          </div>
+          <div class="flex gap-4 items-start">
+            <span class="w-10 h-10 rounded-full bg-[#EEF2EF] text-[#4A6656] border border-[#D4DDD7] font-brand text-xl font-bold flex items-center justify-center shrink-0">02</span>
+            <div>
+              <h3 class="text-base font-semibold text-[#2C2A27]">เลือกแพ็กเกจที่เหมาะกับร้าน</h3>
+              <p class="text-sm text-[#6E685F] mt-1">เลือกระหว่างไฟล์สำเร็จรูปพร้อมใช้ หรือให้ช่วยปรับหมวดหมู่และรายชื่อขนส่งให้ตรงระบบร้าน</p>
+            </div>
+          </div>
+          <div class="flex gap-4 items-start">
+            <span class="w-10 h-10 rounded-full bg-[#EEF2EF] text-[#4A6656] border border-[#D4DDD7] font-brand text-xl font-bold flex items-center justify-center shrink-0">03</span>
+            <div>
+              <h3 class="text-base font-semibold text-[#2C2A27]">รับไฟล์ไปใช้งานจริงทันที</h3>
+              <p class="text-sm text-[#6E685F] mt-1">รับไฟล์ Excel / Google Sheets พร้อมคู่มือภาษาไทยและคลิปสอนเริ่มกรอก ข้อมูลอยู่กับร้านคุณ 100%</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Landing Pricing Overview -->
+    <section id="pricing-landing" class="py-16 sm:py-20 bg-[#F3EFEA] border-t border-[#E6E0D7]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <div class="text-xs font-semibold tracking-widest text-[#989085] uppercase mb-2">Packages</div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[#2C2A27]">แพ็กเกจและราคา</h2>
+          <p class="text-sm text-[#6E685F] mt-2">ซื้อขาดครั้งเดียว ไม่มีค่ารายเดือนสำหรับไฟล์ Excel / Google Sheets</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Tier 1 -->
+          <div class="qb-card p-7 flex flex-col">
+            <div class="text-xs font-semibold text-[#6E685F]">ขั้นที่ 1 · ซื้อขาด</div>
+            <h3 class="font-editorial text-xl font-semibold text-[#2C2A27] mt-1">ไฟล์สำเร็จรูปพร้อมใช้</h3>
+            <div class="mt-4 flex items-baseline gap-2">
+              <span class="font-brand text-4xl font-bold text-[#2C2A27]">490</span>
+              <span class="text-sm text-[#6E685F]">บาท</span>
+              <span class="text-xs text-[#989085] line-through">ปกติ 590 บ.</span>
+            </div>
+            <p class="text-xs text-[#9B6E41] mt-1.5">ราคาเปิดตัวสำหรับ 10 ร้านแรก</p>
+            <ul class="mt-6 space-y-2.5 text-sm text-[#6E685F] flex-1">
+              <li>• ไฟล์ 6 ชีตครบชุด (Excel &amp; Google Sheets)</li>
+              <li>• ไฟล์ตัวอย่าง 18 เคส + ไฟล์เปล่าพร้อมใช้</li>
+              <li>• คู่มือภาษาไทย + คลิปสอนเริ่มต้น</li>
+            </ul>
+            <button type="button" class="js-open-sandbox-pricing mt-7 w-full py-3 rounded-full bg-white hover:bg-[#FAF8F5] text-[#2C2A27] border border-[#E6E0D7] text-sm font-semibold transition cursor-pointer">
+              เลือกแพ็กเกจนี้
+            </button>
+          </div>
+
+          <!-- Tier 2 (Recommended) -->
+          <div class="qb-card p-7 flex flex-col border-[#4A6656] relative">
+            <span class="absolute -top-3 left-7 px-3 py-0.5 rounded-full bg-[#4A6656] text-white text-[11px] font-semibold">แนะนำ</span>
+            <div class="text-xs font-semibold text-[#4A6656]">ขั้นที่ 2 · ปรับแต่งเฉพาะร้าน</div>
+            <h3 class="font-editorial text-xl font-semibold text-[#2C2A27] mt-1">รับปรับแต่งให้เข้าร้าน</h3>
+            <div class="mt-4 flex items-baseline gap-2">
+              <span class="font-brand text-4xl font-bold text-[#2C2A27]">1,800</span>
+              <span class="text-sm text-[#6E685F]">บาท / ครั้ง</span>
+            </div>
+            <p class="text-xs text-[#6E685F] mt-1.5">ปรับให้ตรงกับหน้างานร้านของคุณ</p>
+            <ul class="mt-6 space-y-2.5 text-sm text-[#6E685F] flex-1">
+              <li>• รวมทุกอย่างในขั้นที่ 1</li>
+              <li>• ปรับหมวดปัญหา รายชื่อสินค้า/ขนส่ง/โรงงาน</li>
+              <li>• ตั้งเกณฑ์วันแจ้งเตือนตามระบบร้าน</li>
+              <li>• วิดีโอคอลส่งมอบ 45 นาที</li>
+            </ul>
+            <button type="button" class="js-open-sandbox-pricing mt-7 w-full py-3 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-sm font-semibold transition cursor-pointer">
+              เลือกแพ็กเกจนี้
+            </button>
+          </div>
+
+          <!-- Tier 3 (Coming Soon Cloud + AI Agent) -->
+          <div id="tier3-landing" class="rounded-2xl p-7 flex flex-col bg-[#F5F2EC] border border-dashed border-[#CBBFB0]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[#6E685F]">ขั้นที่ 3 · อนาคต</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-[#CBBFB0] text-[11px] font-medium text-[#6E685F]">เร็วๆ นี้ · ยังไม่เปิดขาย</span>
+            </div>
+            <h3 class="font-editorial text-xl font-semibold text-[#2C2A27] mt-1">QualiBox Cloud + AI Agent</h3>
+            <div class="mt-4">
+              <span class="text-sm font-semibold text-[#6E685F]">บริการรายเดือน · เร็วๆ นี้</span>
+            </div>
+            <p class="text-xs text-[#989085] mt-1.5">ยังไม่เปิดจำหน่าย — อยู่ระหว่างพัฒนา</p>
+            <ul class="mt-6 space-y-2.5 text-sm text-[#6E685F] flex-1">
+              <li>• ระบบ Cloud ใช้งานร่วมกันเรียลไทม์ทั้งทีม</li>
+              <li>• AI Agent ช่วยรับแจ้งเคสและจัดหมวดหมู่</li>
+              <li>• วิเคราะห์สาเหตุหลัก &amp; แจ้งเตือนเคสค้างอัตโนมัติ</li>
+              <li>• สรุปรายงานคุณภาพรายเดือนให้เจ้าของร้าน</li>
+            </ul>
+            <button type="button" class="js-open-waitlist mt-7 w-full py-3 rounded-full bg-white hover:bg-[#FAF8F5] text-[#6E685F] border border-[#CBBFB0] text-sm font-medium transition cursor-pointer">
+              ลงทะเบียนติดตามข่าวเปิดตัว
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clean Japanese Footer -->
+    <footer class="bg-[#FAF8F5] border-t border-[#E6E0D7] py-10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-brand text-xl font-semibold text-[#2C2A27]">QualiBox</span>
+            <span class="text-xs text-[#989085]">| กล่องรวมเครื่องมือด้านคุณภาพ</span>
+          </div>
+          <p class="text-xs text-[#6E685F] mt-1.5">เวลาซัพพอร์ตและปรับแต่งไฟล์: วันเสาร์–อาทิตย์ (หรือช่วงค่ำตามนัด)</p>
+        </div>
+        <div class="text-xs text-[#989085] md:text-right space-y-1">
+          <p>หน้าทดลองใช้ข้อมูลจำลอง 100% และเก็บข้อมูลเฉพาะในเบราว์เซอร์ของคุณ</p>
+          <p>© 2026 QualiBox</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: INTERACTIVE DEMO SANDBOX                                      -->
+  <!-- ===================================================================== -->
+  <div id="view-sandbox" class="hidden min-h-screen flex flex-col bg-[#FAF8F5]">
+    <!-- Sticky Compact Sandbox Header -->
+    <header class="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E6E0D7] no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Left: Back + Brand -->
+        <div class="flex items-center gap-3">
+          <button type="button" id="backToLandingBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-[#F3EFEA] border border-[#E6E0D7] text-xs font-medium text-[#2C2A27] transition cursor-pointer shrink-0">
+            ← หน้าแรก QualiBox
+          </button>
+          <div class="flex items-center gap-2">
+            <span class="font-brand text-xl font-semibold text-[#2C2A27]">QualiBox</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#EEF2EF] text-[#4A6656] text-[11px] font-medium">Demo Sandbox · ข้อมูลจำลอง 100%</span>
+          </div>
+        </div>
+
+        <!-- Right: Single-row Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center bg-white border border-[#E6E0D7] rounded-full px-3 py-1 text-xs">
+            <label for="yearSelect" class="text-[#6E685F] mr-1.5">ปี พ.ศ.</label>
+            <select id="yearSelect" class="bg-transparent font-semibold text-[#2C2A27] focus:outline-none cursor-pointer">
+              <option value="2568">2568</option>
+              <option value="2569" selected>2569</option>
+              <option value="2570">2570</option>
+              <option value="2571">2571</option>
+              <option value="2572">2572</option>
+            </select>
+          </div>
+          <button type="button" id="toggleRefDateBtn" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#F3EFEA] border border-[#E6E0D7] text-xs text-[#6E685F] transition cursor-pointer">
+            <span id="refDateLabel">อ้างอิง: 23 ธ.ค. 2569</span>
+          </button>
+          <button type="button" id="headerFillBtn" class="px-3 py-1.5 rounded-full bg-[#EEF2EF] hover:bg-[#DDE6E0] text-[#4A6656] border border-[#D4DDD7] text-xs font-semibold transition cursor-pointer">
+            ⚡ เติมข้อมูลตัวอย่าง
+          </button>
+          <button type="button" id="resetDataBtn" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#F9EDE9] hover:text-[#B25442] border border-[#E6E0D7] text-xs text-[#6E685F] transition cursor-pointer">
+            ↻ รีเซ็ต (18 เคส)
+          </button>
+          <button type="button" id="headerPricingBtn" class="px-3.5 py-1.5 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-xs font-semibold transition cursor-pointer">
+            แพ็กเกจ &amp; สั่งซื้อ
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+      <!-- Live KPI Cards (6 Cards) -->
+      <section id="kpiStrip" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-6 no-print">
+        <div id="kpiCard1" class="qb-card p-4">
+          <div class="text-[11px] text-[#6E685F]">เคสเคลมทั้งหมด</div>
+          <div class="font-editorial text-2xl font-semibold text-[#2C2A27] mt-1"><span id="kpiTotalCases">0</span> <span class="text-xs font-sans font-normal text-[#989085]">เคส</span></div>
+          <div id="kpiCasesSub" class="text-[11px] text-[#989085] mt-1">กำลังดำเนินการ 0 · ปิดแล้ว 0</div>
+        </div>
+        <div id="kpiCard2" class="qb-card p-4">
+          <div class="text-[11px] text-[#6E685F]">สินค้าที่มีปัญหา</div>
+          <div class="font-editorial text-2xl font-semibold text-[#2C2A27] mt-1"><span id="kpiTotalQty">0</span> <span class="text-xs font-sans font-normal text-[#989085]">ชิ้น</span></div>
+          <div class="text-[11px] text-[#989085] mt-1">รวมทุกเคสในปีที่เลือก</div>
+        </div>
+        <div id="kpiCard3" class="qb-card p-4 border-[#E6D1CB]">
+          <div class="text-[11px] text-[#B25442] font-medium">เอกสารเกินกำหนด</div>
+          <div class="font-editorial text-2xl font-semibold text-[#B25442] mt-1"><span id="kpiOverdueDocs">0</span> <span class="text-xs font-sans font-normal">ฉบับ</span></div>
+          <div id="kpiDueSoonSub" class="text-[11px] text-[#B5843A] mt-1">ใกล้ครบกำหนด 0 ฉบับ</div>
+        </div>
+        <div id="kpiCard4" class="qb-card p-4">
+          <div class="text-[11px] text-[#6E685F]">มูลค่าความเสียหายรวม</div>
+          <div class="font-editorial text-2xl font-semibold text-[#2C2A27] mt-1"><span id="kpiTotalLoss">0</span> <span class="text-xs font-sans font-normal text-[#989085]">บาท</span></div>
+          <div class="text-[11px] text-[#989085] mt-1">ก่อนหักเงินเคลมคืน</div>
+        </div>
+        <div id="kpiCard5" class="qb-card p-4 border-[#E8D9BC]">
+          <div class="text-[11px] text-[#B5843A] font-medium">ยอดเคลมค้างติดตาม</div>
+          <div class="font-editorial text-2xl font-semibold text-[#B5843A] mt-1"><span id="kpiPendingClaim">0</span> <span class="text-xs font-sans font-normal">บาท</span></div>
+          <div class="text-[11px] text-[#989085] mt-1">รอติดตาม / ยื่นรอโอน</div>
+        </div>
+        <div id="kpiCard6" class="qb-card p-4 border-[#D4DDD7]">
+          <div class="text-[11px] text-[#4A6656] font-medium">ได้รับเงินเคลมคืนแล้ว</div>
+          <div class="font-editorial text-2xl font-semibold text-[#4A6656] mt-1"><span id="kpiRecovered">0</span> <span class="text-xs font-sans font-normal">บาท</span></div>
+          <div id="kpiRecoveredPct" class="text-[11px] text-[#4A6656] mt-1">คิดเป็น 0.0%</div>
+        </div>
+      </section>
+
+      <!-- 6-Tab Bar -->
+      <nav class="bg-white p-1.5 rounded-2xl border border-[#E6E0D7] mb-6 overflow-x-auto no-scrollbar no-print">
+        <div class="flex items-center gap-1 min-w-max">
+          <button data-tab="form" class="qb-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#6E685F] hover:bg-[#F3EFEA] cursor-pointer">1. ทดลองกรอกเคส (Form)</button>
+          <button data-tab="dashboard" class="qb-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#6E685F] hover:bg-[#F3EFEA] cursor-pointer">2. แดชบอร์ดสรุปรายปี</button>
+          <button data-tab="records" class="qb-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#6E685F] hover:bg-[#F3EFEA] cursor-pointer">3. บันทึกเคสทั้งหมด</button>
+          <button data-tab="partners" class="qb-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#6E685F] hover:bg-[#F3EFEA] cursor-pointer">4. สรุปคู่ค้าและขนส่ง</button>
+          <button data-tab="docs" class="qb-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#6E685F] hover:bg-[#F3EFEA] cursor-pointer">5. สารบัญเอกสารรายปี</button>
+          <button data-tab="pricing" class="qb-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#6E685F] hover:bg-[#F3EFEA] cursor-pointer">6. แพ็กเกจ &amp; สั่งซื้อ</button>
+        </div>
+      </nav>
+
+      <!-- TAB 1: FORM (Numbered 1, 2, 3, 4 ONLY) -->
+      <section id="tab-form" class="tab-panel">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Form (65% -> 8 cols) -->
+          <div class="lg:col-span-8 qb-card p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-5 border-b border-[#E6E0D7]">
+              <div>
+                <h2 class="font-editorial text-xl font-semibold text-[#2C2A27] flex items-center gap-2">
+                  <span id="formModeTitle">บันทึกเคสทดลองใหม่</span>
+                  <span id="editingBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-sans bg-[#FBF3E4] text-[#B5843A] border border-[#E8D9BC]">กำลังแก้ไข</span>
+                </h2>
+                <p class="text-xs text-[#989085] mt-0.5">กรอกข้อมูลในหัวข้อ 1–4 แล้วดูผลคำนวณสดด้านขวา ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="expandAllSecBtn" class="px-3 py-1.5 rounded-full bg-[#FAF8F5] hover:bg-[#F3EFEA] border border-[#E6E0D7] text-xs text-[#6E685F] cursor-pointer">เปิดครบทั้ง 4 หัวข้อ</button>
+                <button type="button" id="collapseSecBtn" class="px-3 py-1.5 rounded-full bg-[#FAF8F5] hover:bg-[#F3EFEA] border border-[#E6E0D7] text-xs text-[#6E685F] cursor-pointer">ย่อหัวข้อ 2–4</button>
+              </div>
+            </div>
+
+            <form id="caseForm" class="space-y-4">
+              <input type="hidden" id="editId" value="" />
+
+              <!-- Section 1: Matcha #4A6656 (Open by default) -->
+              <div class="rounded-xl border border-[#D4DDD7] bg-white overflow-hidden">
+                <button type="button" data-sec-toggle="sec1Body" class="w-full px-4 py-3.5 bg-[#EEF2EF] flex items-center justify-between text-left cursor-pointer border-l-4 border-[#4A6656]">
+                  <span class="text-sm font-semibold text-[#2C2A27]">1. ข้อมูลคำสั่งซื้อ สินค้า และปัญหาที่พบ</span>
+                  <span class="text-xs text-[#4A6656] font-medium">เปิด/ย่อ</span>
+                </button>
+                <div id="sec1Body" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">เลขคำสั่งซื้อ *</label>
+                    <input id="f_orderNo" type="text" required placeholder="เช่น คำสั่งซื้อ-261223-19" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6656] focus:bg-white outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">ช่องทาง / แพลตฟอร์ม</label>
+                    <select id="f_channel" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6656] outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">วันที่เกิดเหตุ / รับแจ้ง *</label>
+                    <input id="f_incidentDate" type="date" required class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6656] outline-none" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">ชื่อสินค้า *</label>
+                    <input id="f_product" type="text" required placeholder="เช่น แก้วเซรามิกเคลือบด้าน สีครีม" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6656] focus:bg-white outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">รหัสสินค้า</label>
+                    <input id="f_sku" type="text" placeholder="เช่น สินค้า-กม-001" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6656] focus:bg-white outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">คู่ค้าต้นทาง / บริษัทขนส่ง</label>
+                    <select id="f_partner" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6656] outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">หมวดหมู่ปัญหา</label>
+                    <select id="f_category" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6656] outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">ประเภทเคส</label>
+                    <select id="f_caseType" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6656] outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">จำนวนที่มีปัญหา (ชิ้น) *</label>
+                    <input id="f_qty" type="number" min="1" value="1" required class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6656] outline-none" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">สถานะหลักฐาน / ของคืน</label>
+                    <select id="f_evidenceStatus" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6656] outline-none"></select>
+                  </div>
+                  <div class="sm:col-span-2 lg:col-span-3">
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">รายละเอียดปัญหาที่พบ *</label>
+                    <input id="f_detail" type="text" required placeholder="เช่น หูแก้วแตกหัก 2 ใบ กล่องบุบมุมซ้าย" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6656] focus:bg-white outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 2: Indigo #4A6075 -->
+              <div class="rounded-xl border border-[#D4DCE4] bg-white overflow-hidden">
+                <button type="button" data-sec-toggle="sec2Body" class="w-full px-4 py-3.5 bg-[#EDF1F5] flex items-center justify-between text-left cursor-pointer border-l-4 border-[#4A6075]">
+                  <span class="text-sm font-semibold text-[#2C2A27]">2. ติดตามเอกสารเคลมและการแจ้งเตือน</span>
+                  <span class="text-xs text-[#4A6075] font-medium">เปิด/ย่อ</span>
+                </button>
+                <div id="sec2Body" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">ต้องออกเอกสารหรือไม่?</label>
+                    <select id="f_needDoc" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6075] outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">ประเภทเอกสาร</label>
+                    <select id="f_docType" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6075] outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">เลขที่เอกสารอ้างอิง</label>
+                    <input id="f_docRef" type="text" placeholder="เช่น อก-2569-019" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6075] focus:bg-white outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">วันครบกำหนดส่งเอกสาร</label>
+                    <input id="f_dueDate" type="date" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6075] outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">วันที่ส่งเอกสารจริง</label>
+                    <input id="f_sentDate" type="date" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6075] outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">สถานะเอกสาร</label>
+                    <select id="f_docStatus" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#4A6075] outline-none"></select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 3: Clay Plum #7A6374 -->
+              <div class="rounded-xl border border-[#DFD5DC] bg-white overflow-hidden">
+                <button type="button" data-sec-toggle="sec3Body" class="w-full px-4 py-3.5 bg-[#F4EFF2] flex items-center justify-between text-left cursor-pointer border-l-4 border-[#7A6374]">
+                  <span class="text-sm font-semibold text-[#2C2A27]">3. การแก้ไขปัญหาและปิดเคส</span>
+                  <span class="text-xs text-[#7A6374] font-medium">เปิด/ย่อ</span>
+                </button>
+                <div id="sec3Body" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <div class="sm:col-span-2 lg:col-span-3">
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">สาเหตุที่แท้จริง</label>
+                    <input id="f_rootCause" type="text" placeholder="เช่น กล่องถูกกระแทกระหว่างคัดแยก" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#7A6374] focus:bg-white outline-none" />
+                  </div>
+                  <div class="sm:col-span-2 lg:col-span-3">
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">แนวทางแก้ไข / การชดเชยลูกค้า</label>
+                    <input id="f_solution" type="text" placeholder="เช่น ส่งสินค้าใหม่ให้ลูกค้าและยื่นเคลมขนส่ง" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#7A6374] focus:bg-white outline-none" />
+                  </div>
+                  <div class="sm:col-span-2 lg:col-span-3">
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">การป้องกันเกิดซ้ำ / วิธีติดตามผล</label>
+                    <input id="f_prevention" type="text" placeholder="เช่น เพิ่มบับเบิ้ลกันกระแทกหนา 2 ชั้น" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#7A6374] focus:bg-white outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">ผลการพิจารณาเคส</label>
+                    <select id="f_decision" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#7A6374] outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">สถานะเคส</label>
+                    <select id="f_caseStatus" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#7A6374] outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">ปัญหาเกิดซ้ำหรือไม่?</label>
+                    <select id="f_repeat" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#7A6374] outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">ผู้รับผิดชอบ</label>
+                    <input id="f_owner" type="text" placeholder="เช่น มินตรา" value="มินตรา" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#7A6374] focus:bg-white outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 4: Warm Bronze #9B6E41 -->
+              <div class="rounded-xl border border-[#E3D3C1] bg-white overflow-hidden">
+                <button type="button" data-sec-toggle="sec4Body" class="w-full px-4 py-3.5 bg-[#F9F1E8] flex items-center justify-between text-left cursor-pointer border-l-4 border-[#9B6E41]">
+                  <span class="text-sm font-semibold text-[#2C2A27]">4. ผลกระทบการเงินและหลักฐาน</span>
+                  <span class="text-xs text-[#9B6E41] font-medium">เปิด/ย่อ</span>
+                </button>
+                <div id="sec4Body" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">มูลค่าความเสียหาย (บาท) *</label>
+                    <input id="f_loss" type="number" min="0" step="1" value="0" required class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#9B6E41] outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">ประเภทการแก้ปัญหา</label>
+                    <select id="f_resolutionType" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#9B6E41] outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">สถานะเงินเคลม</label>
+                    <select id="f_claimMoneyStatus" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#9B6E41] outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">ยอดเงินที่ได้คืนจริง (บาท)</label>
+                    <input id="f_recovered" type="number" min="0" step="1" value="0" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#9B6E41] outline-none" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-medium text-[#6E685F] mb-1">ลิงก์หลักฐาน / ชื่อไฟล์อ้างอิง</label>
+                    <input id="f_evidenceLink" type="text" placeholder="เช่น เอกสารตัวอย่าง-019" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm focus:border-[#9B6E41] focus:bg-white outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2">
+                <button type="button" id="fillSampleBtn" class="px-4 py-3 rounded-full bg-[#EEF2EF] hover:bg-[#DDE6E0] text-[#4A6656] border border-[#D4DDD7] text-xs sm:text-sm font-semibold transition cursor-pointer">
+                  ⚡ เติมตัวอย่าง 1 คลิก
+                </button>
+                <button type="submit" class="flex-1 px-6 py-3 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-sm font-semibold transition cursor-pointer">
+                  บันทึกเคสทดลอง &amp; ดูผลทันที
+                </button>
+                <button type="button" id="clearFormBtn" class="px-4 py-3 rounded-full bg-white hover:bg-[#F3EFEA] border border-[#E6E0D7] text-[#6E685F] text-sm font-medium transition cursor-pointer">
+                  ล้างฟอร์ม
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right Preview & Recent (35% -> 4 cols) -->
+          <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
+            <div class="qb-card-soft p-5">
+              <div class="flex items-center justify-between mb-3.5">
+                <h3 class="text-sm font-semibold text-[#2C2A27]">พรีวิวผลสูตรอัตโนมัติ</h3>
+                <span class="px-2 py-0.5 rounded bg-white border border-[#E6E0D7] text-[10px] font-semibold text-[#989085]">ช่องสูตรล็อก</span>
+              </div>
+              <div class="space-y-2.5 text-sm">
+                <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E6E0D7]">
+                  <span class="text-xs text-[#6E685F]">รหัสเคส</span>
+                  <span id="pv_caseCode" class="font-mono font-semibold text-[#2C2A27]">คล-2569-019</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="p-3 rounded-xl bg-white border border-[#E6E0D7]">
+                    <div class="text-[11px] text-[#989085]">เดือน / ปี พ.ศ.</div>
+                    <div id="pv_monthYear" class="font-semibold text-[#2C2A27] mt-0.5">ธ.ค. 2569</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-white border border-[#E6E0D7]">
+                    <div class="text-[11px] text-[#989085]">วันดำเนินการ / ค้าง</div>
+                    <div id="pv_aging" class="font-semibold text-[#2C2A27] mt-0.5">0 วัน</div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-[#E6E0D7]">
+                  <span class="text-xs text-[#6E685F]">ตรวจกำหนดส่ง</span>
+                  <span id="pv_dueStatus"></span>
+                </div>
+                <div class="p-4 rounded-xl bg-white border border-[#E8D9BC]">
+                  <div class="text-[11px] text-[#9B6E41]">ผลกระทบต่อยอดเคลมค้างติดตาม</div>
+                  <div id="pv_pendingMoney" class="font-editorial text-2xl font-semibold text-[#B5843A] mt-0.5">+0 บาท</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="qb-card p-5">
+              <h3 class="text-sm font-semibold text-[#2C2A27] mb-3">เคสล่าสุดที่เพิ่ม (3 รายการ)</h3>
+              <div id="recentCasesList" class="space-y-2.5 text-xs"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 2: ANNUAL DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-8 qb-card p-5 sm:p-6">
+            <h2 class="font-editorial text-lg font-semibold text-[#2C2A27]">มูลค่าความเสียหาย vs ได้รับเงินเคลมคืน (รายเดือน)</h2>
+            <p class="text-xs text-[#989085] mb-4">ปี พ.ศ. <span class="js-year-text">2569</span></p>
+            <div id="monthlyChartWrap" class="relative h-72 w-full"><canvas id="monthlyChart"></canvas></div>
+          </div>
+          <div class="lg:col-span-4 qb-card p-5 sm:p-6">
+            <h2 class="font-editorial text-lg font-semibold text-[#2C2A27]">สัดส่วนหมวดหมู่ปัญหา</h2>
+            <p class="text-xs text-[#989085] mb-4">นับตามจำนวนเคสทั้งหมด</p>
+            <div id="categoryChartWrap" class="relative h-72 w-full"><canvas id="categoryChart"></canvas></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 qb-card p-5 sm:p-6">
+            <h2 class="font-editorial text-lg font-semibold text-[#2C2A27]">ความเสียหายแยกตามช่องทางขาย</h2>
+            <p class="text-xs text-[#989085] mb-4">หน่วย: บาท</p>
+            <div id="channelChartWrap" class="relative h-64 w-full"><canvas id="channelChart"></canvas></div>
+          </div>
+          <div class="lg:col-span-7 qb-card p-5 sm:p-6 overflow-hidden">
+            <h2 class="font-editorial text-lg font-semibold text-[#2C2A27] mb-3">ตารางสรุปรายเดือน (ม.ค.–ธ.ค.)</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-left border-collapse">
+                <thead>
+                  <tr class="bg-[#F3EFEA] text-[#6E685F] border-y border-[#E6E0D7]">
+                    <th class="py-2.5 px-3 font-semibold">เดือน</th>
+                    <th class="py-2.5 px-2 text-right font-semibold">เคส</th>
+                    <th class="py-2.5 px-2 text-right font-semibold">ชิ้น</th>
+                    <th class="py-2.5 px-2 text-right font-semibold">เสียหาย (บ.)</th>
+                    <th class="py-2.5 px-2 text-right font-semibold">คืนแล้ว (บ.)</th>
+                    <th class="py-2.5 px-2 text-right font-semibold">ค้างตาม (บ.)</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlyTableBody" class="divide-y divide-[#E6E0D7]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ALL RECORDS -->
+      <section id="tab-records" class="tab-panel hidden">
+        <div class="qb-card p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <div>
+              <h2 class="font-editorial text-xl font-semibold text-[#2C2A27]">บันทึกเคสทั้งหมด (<span id="recordCountLabel">0</span> รายการ)</h2>
+              <p class="text-xs text-[#989085]">ค้นหา กรอง ส่งออกเป็น CSV ภาษาไทย หรือเปิดดูรายละเอียดครบทั้ง 4 หัวข้อ</p>
+            </div>
+            <button id="exportCsvBtn" type="button" class="px-4 py-2 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-xs font-semibold transition cursor-pointer">
+              ส่งออกเป็นไฟล์ CSV
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-4">
+            <input id="searchInput" type="text" placeholder="ค้นหารหัสเคส, คำสั่งซื้อ, สินค้า..." class="lg:col-span-2 rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-xs sm:text-sm outline-none focus:border-[#4A6656]" />
+            <select id="filterCaseStatus" class="rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-2.5 py-2 text-xs sm:text-sm outline-none">
+              <option value="">สถานะเคส: ทั้งหมด</option>
+              <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+              <option value="ปิดเคสแล้ว">ปิดเคสแล้ว</option>
+            </select>
+            <select id="filterDueStatus" class="rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-2.5 py-2 text-xs sm:text-sm outline-none">
+              <option value="">ตรวจกำหนดส่ง: ทั้งหมด</option>
+              <option value="เกินกำหนด">เกินกำหนด</option>
+              <option value="ใกล้ครบกำหนด">ใกล้ครบกำหนด</option>
+              <option value="ส่งล่าช้า">ส่งล่าช้า</option>
+              <option value="ตรงเวลา">ตรงเวลา</option>
+              <option value="-">ไม่ต้องออกเอกสาร (-)</option>
+            </select>
+            <select id="filterPartner" class="rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-2.5 py-2 text-xs sm:text-sm outline-none">
+              <option value="">คู่ค้า/ขนส่ง: ทั้งหมด</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-[#E6E0D7]">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse min-w-[920px]">
+              <thead>
+                <tr class="bg-[#F3EFEA] text-[#6E685F] border-b border-[#E6E0D7]">
+                  <th class="py-3 px-3 font-semibold">รหัสเคส</th>
+                  <th class="py-3 px-3 font-semibold">วันที่ / คำสั่งซื้อ</th>
+                  <th class="py-3 px-3 font-semibold">สินค้า &amp; ปัญหา</th>
+                  <th class="py-3 px-3 font-semibold">คู่ค้า / ขนส่ง</th>
+                  <th class="py-3 px-2 text-center font-semibold">ชิ้น</th>
+                  <th class="py-3 px-2 text-center font-semibold">ตรวจกำหนดส่ง</th>
+                  <th class="py-3 px-2 text-right font-semibold">เสียหาย (บ.)</th>
+                  <th class="py-3 px-2 text-right font-semibold">คืนแล้ว (บ.)</th>
+                  <th class="py-3 px-3 text-center font-semibold">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTableBody" class="divide-y divide-[#E6E0D7]"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PARTNERS -->
+      <section id="tab-partners" class="tab-panel hidden space-y-6">
+        <div class="qb-card p-5 sm:p-6">
+          <h2 class="font-editorial text-xl font-semibold text-[#2C2A27] mb-1">สรุปคู่ค้า บริษัทขนส่ง และทีมแพ็ก</h2>
+          <p class="text-xs text-[#989085] mb-4">เกินกำหนด &gt; 0 หรือ เกิดซ้ำ ≥ 2 = <span class="text-[#B25442] font-semibold">ต้องเร่งติดตามด่วน</span> · เกิดซ้ำ = 1 หรือ เคส ≥ 3 = <span class="text-[#B5843A] font-semibold">เฝ้าระวัง</span></p>
+          <div class="overflow-x-auto rounded-xl border border-[#E6E0D7]">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse min-w-[820px]">
+              <thead>
+                <tr class="bg-[#F3EFEA] text-[#6E685F] border-b border-[#E6E0D7]">
+                  <th class="py-3 px-3 font-semibold">คู่ค้า / บริษัทขนส่ง</th>
+                  <th class="py-3 px-2 text-right font-semibold">เคส</th>
+                  <th class="py-3 px-2 text-right font-semibold">ชิ้น</th>
+                  <th class="py-3 px-2 text-right font-semibold">เสียหาย (บ.)</th>
+                  <th class="py-3 px-2 text-right font-semibold">คืนแล้ว (บ.)</th>
+                  <th class="py-3 px-2 text-right font-semibold">ค้างตาม (บ.)</th>
+                  <th class="py-3 px-2 text-center font-semibold">เกินกำหนด</th>
+                  <th class="py-3 px-2 text-center font-semibold">เกิดซ้ำ</th>
+                  <th class="py-3 px-3 text-center font-semibold">ระดับความเสี่ยง</th>
+                </tr>
+              </thead>
+              <tbody id="partnersTableBody" class="divide-y divide-[#E6E0D7]"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="qb-card p-5 sm:p-6">
+          <h3 class="font-editorial text-lg font-semibold text-[#2C2A27] mb-4">เปรียบเทียบความเสียหาย vs เงินคืน vs เคลมค้าง (แยกตามคู่ค้า)</h3>
+          <div id="partnerChartWrap" class="relative h-72 w-full"><canvas id="partnerChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: DOCUMENT INDEX -->
+      <section id="tab-docs" class="tab-panel hidden space-y-5">
+        <div class="qb-card p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <div>
+              <h2 class="font-editorial text-xl font-semibold text-[#2C2A27]">สารบัญเอกสารรายปี</h2>
+              <p class="text-xs text-[#989085]">ดึงอัตโนมัติเฉพาะเคสที่ต้องออกเอกสาร</p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <select id="filterDocDue" class="rounded-full border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-1.5 text-xs outline-none">
+                <option value="">กรองสถานะ: ทั้งหมด</option>
+                <option value="เกินกำหนด">เกินกำหนด</option>
+                <option value="ใกล้ครบกำหนด">ใกล้ครบกำหนด</option>
+                <option value="ส่งล่าช้า">ส่งล่าช้า</option>
+                <option value="ตรงเวลา">ตรงเวลา</option>
+              </select>
+              <button onclick="window.print()" type="button" class="px-4 py-1.5 rounded-full bg-[#2C2A27] hover:bg-[#4A6656] text-white text-xs font-semibold transition cursor-pointer">
+                พิมพ์สรุปรายการ
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
+            <div class="p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E0D7]"><div class="text-[11px] text-[#989085]">ทั้งหมด</div><div id="docKpiTotal" class="font-editorial text-xl font-semibold">0</div></div>
+            <div class="p-3 rounded-xl bg-[#EEF2EF] border border-[#D4DDD7]"><div class="text-[11px] text-[#4A6656]">ส่ง/ยืนยันแล้ว</div><div id="docKpiDone" class="font-editorial text-xl font-semibold text-[#4A6656]">0</div></div>
+            <div class="p-3 rounded-xl bg-[#F9EDE9] border border-[#E6D1CB]"><div class="text-[11px] text-[#B25442]">เกินกำหนด</div><div id="docKpiOverdue" class="font-editorial text-xl font-semibold text-[#B25442]">0</div></div>
+            <div class="p-3 rounded-xl bg-[#FBF3E4] border border-[#E8D9BC]"><div class="text-[11px] text-[#B5843A]">ใกล้ครบกำหนด</div><div id="docKpiSoon" class="font-editorial text-xl font-semibold text-[#B5843A]">0</div></div>
+            <div class="p-3 rounded-xl bg-[#F3EFEA] border border-[#E6E0D7]"><div class="text-[11px] text-[#6E685F]">ส่งล่าช้า</div><div id="docKpiLate" class="font-editorial text-xl font-semibold text-[#6E685F]">0</div></div>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-[#E6E0D7]">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse min-w-[820px]">
+              <thead>
+                <tr class="bg-[#F3EFEA] text-[#6E685F] border-b border-[#E6E0D7]">
+                  <th class="py-3 px-3 font-semibold">รหัสเคส</th>
+                  <th class="py-3 px-3 font-semibold">เลขที่เอกสาร</th>
+                  <th class="py-3 px-3 font-semibold">ประเภทเอกสาร</th>
+                  <th class="py-3 px-3 font-semibold">คู่ค้า / ขนส่ง</th>
+                  <th class="py-3 px-3 font-semibold">ครบกำหนด</th>
+                  <th class="py-3 px-3 font-semibold">ส่งจริง</th>
+                  <th class="py-3 px-2 text-center font-semibold">วันดำเนินการ</th>
+                  <th class="py-3 px-2 text-center font-semibold">ตรวจกำหนดส่ง</th>
+                  <th class="py-3 px-3 font-semibold">หลักฐาน</th>
+                </tr>
+              </thead>
+              <tbody id="docsTableBody" class="divide-y divide-[#E6E0D7]"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: PRICING & ORDER -->
+      <section id="tab-pricing" class="tab-panel hidden space-y-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Tier 1 -->
+          <div class="qb-card p-6 flex flex-col">
+            <div class="text-xs font-semibold text-[#6E685F]">ขั้นที่ 1 · ไฟล์สำเร็จรูป (ซื้อขาด)</div>
+            <h3 class="font-editorial text-xl font-semibold text-[#2C2A27] mt-1">6 ชีตครบชุดพร้อมใช้งาน</h3>
+            <div class="mt-4 flex items-baseline gap-2">
+              <span class="font-brand text-4xl font-bold text-[#2C2A27]">490</span>
+              <span class="text-sm text-[#6E685F]">บาท</span>
+              <span class="text-xs text-[#989085] line-through">ปกติ 590 บ.</span>
+            </div>
+            <p class="text-xs text-[#9B6E41] mt-1">ราคาเปิดตัว 10 ร้านแรก</p>
+            <ul class="mt-5 space-y-2 text-sm text-[#6E685F] flex-1">
+              <li>• Excel &amp; Google Sheets ครบ 6 ชีต</li>
+              <li>• ไฟล์เปล่าพร้อมใช้ + ตัวอย่าง 18 เคส</li>
+              <li>• คลิปสอนเริ่มต้นการใช้งาน</li>
+            </ul>
+            <button type="button" data-select-pkg="ขั้นที่ 1: ไฟล์สำเร็จรูป 490 บาท (ราคาเปิดตัว)" class="mt-6 w-full py-3 rounded-full bg-white hover:bg-[#FAF8F5] border border-[#E6E0D7] text-[#2C2A27] text-sm font-semibold cursor-pointer">
+              เลือกแพ็กเกจขั้นที่ 1
+            </button>
+          </div>
+
+          <!-- Tier 2 -->
+          <div class="qb-card p-6 flex flex-col border-[#4A6656] relative">
+            <span class="absolute -top-3 left-6 px-3 py-0.5 rounded-full bg-[#4A6656] text-white text-[11px] font-semibold">แนะนำ</span>
+            <div class="text-xs font-semibold text-[#4A6656]">ขั้นที่ 2 · รับปรับแต่งให้เข้าร้าน</div>
+            <h3 class="font-editorial text-xl font-semibold text-[#2C2A27] mt-1">Customize ตามระบบร้าน</h3>
+            <div class="mt-4 flex items-baseline gap-2">
+              <span class="font-brand text-4xl font-bold text-[#2C2A27]">1,800</span>
+              <span class="text-sm text-[#6E685F]">บาท / ครั้ง</span>
+            </div>
+            <p class="text-xs text-[#6E685F] mt-1">จบใน 1 วันหยุด</p>
+            <ul class="mt-5 space-y-2 text-sm text-[#6E685F] flex-1">
+              <li>• รวมทุกอย่างในขั้นที่ 1</li>
+              <li>• ปรับหมวดปัญหา รายชื่อสินค้า/ขนส่ง/โรงงาน</li>
+              <li>• ตั้งเกณฑ์แจ้งเตือนให้ตรงระบบร้าน</li>
+              <li>• วิดีโอคอลส่งมอบ 45 นาที</li>
+            </ul>
+            <button type="button" data-select-pkg="ขั้นที่ 2: รับปรับแต่งให้เข้าร้าน 1,800 บาท/ครั้ง" class="mt-6 w-full py-3 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-sm font-semibold cursor-pointer">
+              เลือกแพ็กเกจขั้นที่ 2
+            </button>
+          </div>
+
+          <!-- Tier 3: Future Cloud + AI Agent (NOT FOR SALE YET) -->
+          <div class="rounded-2xl p-6 flex flex-col bg-[#F5F2EC] border border-dashed border-[#CBBFB0]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[#6E685F]">ขั้นที่ 3 · สินค้าในอนาคต</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-[#CBBFB0] text-[11px] font-medium text-[#6E685F]">เร็วๆ นี้ · ยังไม่เปิดขาย</span>
+            </div>
+            <h3 class="font-editorial text-xl font-semibold text-[#2C2A27] mt-1">QualiBox Cloud + AI Agent</h3>
+            <div class="mt-4 text-sm font-semibold text-[#6E685F]">บริการรายเดือน · เร็วๆ นี้</div>
+            <ul class="mt-5 space-y-2 text-sm text-[#6E685F] flex-1">
+              <li>• ระบบ <strong>Cloud</strong> ใช้งานออนไลน์ร่วมกันได้ทั้งทีม เรียลไทม์ ไม่ต้องส่งไฟล์ไปมา</li>
+              <li>• ผสาน <strong>AI Agent ด้านคุณภาพ</strong> ช่วยรับแจ้งเคส จัดหมวดหมู่ และวิเคราะห์สาเหตุหลัก (Root Cause)</li>
+              <li>• AI ช่วยติดตามกำหนดส่งเอกสาร และแจ้งเตือนเคสค้าง/คู่ค้าเสี่ยงสูงอัตโนมัติ</li>
+              <li>• สรุปรายงานคุณภาพรายเดือนให้เจ้าของร้าน</li>
+            </ul>
+            <button type="button" class="js-open-waitlist mt-6 w-full py-3 rounded-full bg-white hover:bg-[#FAF8F5] text-[#6E685F] border border-[#CBBFB0] text-sm font-medium cursor-pointer">
+              ลงทะเบียนติดตามข่าวเปิดตัว
+            </button>
+          </div>
+        </div>
+
+        <!-- Order Message Card (Only Tier 1 & 2) + FAQ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 qb-card p-6">
+            <h3 class="font-editorial text-lg font-semibold text-[#2C2A27]">คัดลอกข้อความสั่งซื้อ (ขั้นที่ 1 หรือ 2)</h3>
+            <p class="text-xs text-[#989085] mb-4">ส่งทาง LINE OA: <code class="px-1.5 py-0.5 rounded bg-[#F3EFEA] text-[#2C2A27]">@yourlineid</code> (เปลี่ยนเป็น LINE OA ของคุณก่อนเผยแพร่จริง)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+              <div>
+                <label class="block text-xs font-medium text-[#6E685F] mb-1">แพ็กเกจ (เปิดจำหน่ายแล้ว)</label>
+                <select id="order_pkg" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm outline-none">
+                  <option value="ขั้นที่ 1: ไฟล์สำเร็จรูป 490 บาท (ราคาเปิดตัว)">ขั้นที่ 1: ไฟล์สำเร็จรูป 490 บาท (ราคาเปิดตัว)</option>
+                  <option value="ขั้นที่ 2: รับปรับแต่งให้เข้าร้าน 1,800 บาท/ครั้ง">ขั้นที่ 2: รับปรับแต่งให้เข้าร้าน 1,800 บาท/ครั้ง</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#6E685F] mb-1">ชื่อร้าน (ไม่บังคับ)</label>
+                <input id="order_shopName" type="text" placeholder="เช่น ร้านบ้านคราฟต์" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-[#6E685F] mb-1">ปัญหาที่อยากแก้ (ไม่บังคับ)</label>
+                <input id="order_note" type="text" placeholder="เช่น อยากเน้นตามยอดเคลมขนส่งและของแตก" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm outline-none" />
+              </div>
+            </div>
+            <textarea id="orderMessagePreview" rows="4" readonly class="w-full rounded-lg border border-[#E6E0D7] bg-[#F3EFEA] p-3 text-sm text-[#2C2A27] mb-3 focus:outline-none"></textarea>
+            <button id="copyOrderMsgBtn" type="button" class="px-6 py-2.5 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-sm font-semibold cursor-pointer">
+              คัดลอกข้อความส่ง LINE OA
+            </button>
+            <p class="text-[11px] text-[#989085] mt-3">ไม่มีมาโคร ข้อมูลอยู่กับร้าน 100% · ซัพพอร์ตและปรับแก้ไฟล์วันเสาร์–อาทิตย์ (หรือช่วงค่ำตามนัด) · ใช้เฉพาะภายในร้านค้าผู้ซื้อ</p>
+          </div>
+
+          <!-- FAQ Accordion (4 Items) -->
+          <div class="lg:col-span-5 qb-card p-6 space-y-3">
+            <h3 class="font-editorial text-lg font-semibold text-[#2C2A27] mb-2">คำถามที่พบบ่อย (FAQ)</h3>
+            <details open class="group rounded-xl border border-[#E6E0D7] bg-[#FAF8F5] p-3.5">
+              <summary class="text-sm font-semibold text-[#2C2A27] cursor-pointer">1. ไม่เก่ง Excel ใช้ได้ไหม?</summary>
+              <p class="text-xs text-[#6E685F] mt-2 leading-relaxed">ใช้ได้ครับ สูตรทั้งหมดล็อกไว้แล้ว เพียงกรอกช่องสีขาวหรือเลือกจากเมนู Dropdown ตัวเลขและกราฟจะอัปเดตให้เองทั้งหมด</p>
+            </details>
+            <details class="group rounded-xl border border-[#E6E0D7] bg-[#FAF8F5] p-3.5">
+              <summary class="text-sm font-semibold text-[#2C2A27] cursor-pointer">2. ใช้กับ Google Sheets ได้ไหม?</summary>
+              <p class="text-xs text-[#6E685F] mt-2 leading-relaxed">ได้ครับ ไฟล์ไม่มีมาโคร อัปโหลดเข้า Google Drive แล้วเปิดใช้งานผ่าน Google Sheets ได้ทันที ข้อมูลอยู่กับร้านคุณ 100%</p>
+            </details>
+            <details class="group rounded-xl border border-[#E6E0D7] bg-[#FAF8F5] p-3.5">
+              <summary class="text-sm font-semibold text-[#2C2A27] cursor-pointer">3. ซื้อแล้วขอแก้ให้ตรงกับร้านได้ไหม?</summary>
+              <p class="text-xs text-[#6E685F] mt-2 leading-relaxed">ได้ครับ มีชีต “ตั้งค่าตัวเลือก” ให้แก้เองได้ หรือเลือกแพ็กเกจขั้นที่ 2 เพื่อให้ช่วยปรับโครงสร้างให้ตรงหน้างานร้านได้เลย</p>
+            </details>
+            <details class="group rounded-xl border border-dashed border-[#CBBFB0] bg-[#F5F2EC] p-3.5">
+              <summary class="text-sm font-semibold text-[#2C2A27] cursor-pointer">4. QualiBox Cloud + AI Agent จะเปิดให้ใช้งานเมื่อไหร่?</summary>
+              <p class="text-xs text-[#6E685F] mt-2 leading-relaxed">เป็นแผนบริการรายเดือนในอนาคตที่อยู่ระหว่างพัฒนา ยังไม่เปิดจำหน่ายตอนนี้ครับ สามารถกดปุ่ม “ลงทะเบียนติดตามข่าวเปิดตัว” เพื่อรับแจ้งเตือนเมื่อเปิดให้ทดลองใช้งานจริง</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Case Detail Modal (Numbered 1, 2, 3, 4) -->
+  <div id="caseModal" class="fixed inset-0 z-50 hidden bg-[#2C2A27]/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="qb-card max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#E6E0D7]">
+        <div>
+          <span id="m_code" class="text-xs font-mono font-semibold text-[#4A6656]"></span>
+          <h3 id="m_product" class="font-editorial text-xl font-semibold text-[#2C2A27] mt-0.5"></h3>
+        </div>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-[#F3EFEA] text-[#6E685F] font-bold cursor-pointer">×</button>
+      </div>
+      <div id="modalBody" class="py-4 space-y-4 text-xs sm:text-sm"></div>
+      <div class="pt-4 border-t border-[#E6E0D7] flex justify-end gap-2">
+        <button id="modalEditBtn" type="button" class="px-4 py-2 rounded-full bg-[#FBF3E4] text-[#B5843A] font-semibold text-xs cursor-pointer">แก้ไขเคสนี้</button>
+        <button id="modalCloseFooterBtn" type="button" class="px-4 py-2 rounded-full bg-[#2C2A27] text-white font-semibold text-xs cursor-pointer">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Waitlist Modal for QualiBox Cloud + AI Agent -->
+  <div id="waitlistModal" class="fixed inset-0 z-50 hidden bg-[#2C2A27]/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="qb-card max-w-md w-full p-6">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#E6E0D7]">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#F5F2EC] border border-[#CBBFB0] text-[10px] font-medium text-[#6E685F]">เร็วๆ นี้ · ยังไม่เปิดขาย</span>
+          <h3 class="font-editorial text-lg font-semibold text-[#2C2A27] mt-1">ติดตามข่าวเปิดตัว QualiBox Cloud + AI Agent</h3>
+        </div>
+        <button id="closeWaitlistBtn" type="button" class="w-8 h-8 rounded-full bg-[#F3EFEA] text-[#6E685F] font-bold cursor-pointer">×</button>
+      </div>
+      <p class="text-xs text-[#6E685F] mt-3 leading-relaxed">
+        หน้านี้ไม่มีการเก็บข้อมูลขึ้นเซิร์ฟเวอร์ กรอกชื่อร้านสั้นๆ แล้วคัดลอกข้อความไปส่งทาง LINE OA (`@yourlineid`) เพื่อรับข่าวเปิดตัวและสิทธิ์ทดลองกลุ่มแรกครับ
+      </p>
+      <div class="mt-3 space-y-2.5">
+        <input id="wl_shop" type="text" placeholder="ชื่อร้าน / ชื่อผู้ติดต่อ (ไม่บังคับ)" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm outline-none" />
+        <textarea id="wl_msg" rows="4" readonly class="w-full rounded-lg border border-[#E6E0D7] bg-[#F3EFEA] p-3 text-xs text-[#2C2A27] focus:outline-none"></textarea>
+        <button id="copyWaitlistBtn" type="button" class="w-full py-2.5 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-sm font-semibold cursor-pointer">
+          คัดลอกข้อความลงทะเบียนรอติดตาม
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // QualiBox — Single-File Japanese Minimal SPA (Landing + Demo Sandbox)
+    // =========================================================================
+    const STORAGE_KEY = 'qualibox_sandbox_v2';
+    const DEFAULT_REF_DATE = '2026-12-23';
+    const WARNING_DAYS = 3;
+    const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    const DROPDOWNS = {
+      channel: ["ตลาดออนไลน์ (แพลตฟอร์มหลัก)", "ตลาดออนไลน์ (แพลตฟอร์มรอง)", "ไลฟ์สด / วิดีโอสั้น", "แชทเพจ / ไลน์ร้านค้า", "เว็บไซต์แบรนด์", "หน้าร้าน / ออกบูธ"],
+      partner: ["ขนส่งด่วนสายฟ้า (จำลอง)", "ขนส่งไวทันใจ (จำลอง)", "ขนส่งพัสดุดี (จำลอง)", "โรงงานแก้วใสการพิมพ์ (จำลอง)", "โรงงานกล่องรักษ์โลก (จำลอง)", "โรงงานผ้าทอบ้านสวน (จำลอง)", "ทีมแพ็กของร้านเอง"],
+      category: ["สินค้าชำรุดจากขนส่ง", "ของส่งผิดรุ่น / สี / ไซซ์", "สินค้าไม่ครบ / ขาด", "พัสดุสูญหาย / ตีกลับ", "สินค้ามีตำหนิจากโรงงาน", "บรรจุภัณฑ์รั่วซึม / แตก", "ลูกค้าขอคืนสินค้าทั่วไป"],
+      caseType: ["เคลมลูกค้าทั่วไป", "เคลมบริษัทขนส่ง", "เคลมโรงงาน / ซัพพลายเออร์", "ตรวจสอบภายใน"],
+      evidenceStatus: ["ได้รับครบแล้ว", "รอรูป / หลักฐานเพิ่มเติม", "ไม่ต้องส่งคืน", "ไม่มีหลักฐาน"],
+      needDoc: ["ต้องทำ", "ไม่ต้องทำ"],
+      docType: ["คำร้องเคลมขนส่ง", "ใบแจ้งแก้ไขคู่ค้า", "บันทึกตรวจสอบภายใน", "สรุปคืนเงินลูกค้า", "ไม่ระบุ"],
+      docStatus: ["ยังไม่จัดทำ", "กำลังร่างเอกสาร", "ส่งเอกสารแล้ว", "ตรวจยืนยันเรียบร้อย", "ไม่ต้องจัดทำ"],
+      decision: ["อนุมัติชดเชย / ปิดรับเคลม", "ปฏิเสธเคลม", "รอพิจารณา", "ไม่เกี่ยวข้อง"],
+      caseStatus: ["ปิดเคสแล้ว", "กำลังดำเนินการ"],
+      resolutionType: ["คืนเงินเต็มจำนวน", "คืนเงินบางส่วน", "ส่งสินค้าใหม่", "ยื่นเคลมขนส่ง", "หักยอดโรงงาน", "ให้โค้ดส่วนลด", "ไม่ต้องชดเชย"],
+      claimMoneyStatus: ["รอติดตามเงินคืน", "ยื่นเคลมแล้วรอโอน", "ได้รับเงินคืนแล้ว", "ร้านรับผิดชอบเอง", "ไม่ต้องเคลม"],
+      repeat: ["เกิดซ้ำ", "ไม่เกิดซ้ำ", "อยู่ระหว่างตรวจสอบ", "ไม่ทราบ"]
+    };
+
+    const SEED_CASES = [
+      {"no": 1, "orderNo": "คำสั่งซื้อ-260110-01", "channel": "ตลาดออนไลน์ (แพลตฟอร์มหลัก)", "product": "แก้วเซรามิกเคลือบด้าน สีครีม", "sku": "สินค้า-กม-001", "partner": "ขนส่งด่วนสายฟ้า (จำลอง)", "category": "สินค้าชำรุดจากขนส่ง", "detail": "หูแก้วแตกหัก 2 ใบ กล่องบุบมุมซ้าย", "caseType": "เคลมบริษัทขนส่ง", "qty": 2, "incidentDate": "2026-01-10", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "คำร้องเคลมขนส่ง", "docRef": "อก-2569-001", "dueDate": "2026-01-17", "sentDate": "2026-01-15", "docStatus": "ตรวจยืนยันเรียบร้อย", "rootCause": "กล่องถูกโยนกระแทกระหว่างคัดแยก พื้นกันกระแทกบางเกินไป", "solution": "ส่งแก้วใหม่ให้ลูกค้า และยื่นเคลมขนส่งสำเร็จ", "prevention": "เปลี่ยนมาใช้บับเบิ้ลหนา 2 ชั้นและติดป้ายระวังแตก", "decision": "อนุมัติชดเชย / ปิดรับเคลม", "caseStatus": "ปิดเคสแล้ว", "loss": 780, "resolutionType": "ยื่นเคลมขนส่ง", "claimMoneyStatus": "ได้รับเงินคืนแล้ว", "recovered": 780, "repeat": "ไม่เกิดซ้ำ", "owner": "มินตรา", "evidenceLink": "เอกสารตัวอย่าง-001"},
+      {"no": 2, "orderNo": "คำสั่งซื้อ-260124-02", "channel": "แชทเพจ / ไลน์ร้านค้า", "product": "กระเป๋าผ้าแคนวาส ทรงโท้ท", "sku": "สินค้า-กป-014", "partner": "ทีมแพ็กของร้านเอง", "category": "ของส่งผิดรุ่น / สี / ไซซ์", "detail": "ลูกค้าสั่งสีเขียวโอลีฟ แต่ส่งสีดำไป", "caseType": "เคลมลูกค้าทั่วไป", "qty": 1, "incidentDate": "2026-01-24", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "บันทึกตรวจสอบภายใน", "docRef": "อก-2569-002", "dueDate": "2026-01-31", "sentDate": "2026-01-29", "docStatus": "ตรวจยืนยันเรียบร้อย", "rootCause": "แอดมินคีย์ใบปะหน้าสลับออเดอร์ช่วงโปรสิ้นเดือน", "solution": "ส่งสีที่ถูกต้องตามไปทันที และรับใบเดิมคืนฟรี", "prevention": "เพิ่มขั้นตอนสแกนบาร์โค้ดเช็กสีซ้ำก่อนปิดกล่อง", "decision": "อนุมัติชดเชย / ปิดรับเคลม", "caseStatus": "ปิดเคสแล้ว", "loss": 490, "resolutionType": "ส่งสินค้าใหม่", "claimMoneyStatus": "ร้านรับผิดชอบเอง", "recovered": 0, "repeat": "ไม่เกิดซ้ำ", "owner": "ณัฐพล", "evidenceLink": "เอกสารตัวอย่าง-002"},
+      {"no": 3, "orderNo": "คำสั่งซื้อ-260208-03", "channel": "ไลฟ์สด / วิดีโอสั้น", "product": "ก้านไม้หอมปรับอากาศ กลิ่นมะลิ", "sku": "สินค้า-กม-022", "partner": "โรงงานแก้วใสการพิมพ์ (จำลอง)", "category": "บรรจุภัณฑ์รั่วซึม / แตก", "detail": "ฝาจุกเกลียวปิดไม่สนิท น้ำมันซึมเปื้อนกล่อง", "caseType": "เคลมโรงงาน / ซัพพลายเออร์", "qty": 6, "incidentDate": "2026-02-08", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "ใบแจ้งแก้ไขคู่ค้า", "docRef": "อก-2569-003", "dueDate": "2026-02-18", "sentDate": "2026-02-16", "docStatus": "ตรวจยืนยันเรียบร้อย", "rootCause": "แหวนรองซิลิโคนด้านในฝาล็อตนี้บางกว่ามาตรฐาน", "solution": "โรงงานรับเปลี่ยนล็อตใหม่ 6 ชุด และหักยอดบิลถัดไป", "prevention": "สุ่มทดสอบคว่ำขวดทิ้งไว้ 24 ชม. ก่อนรับเข้าคลัง", "decision": "อนุมัติชดเชย / ปิดรับเคลม", "caseStatus": "ปิดเคสแล้ว", "loss": 2340, "resolutionType": "หักยอดโรงงาน", "claimMoneyStatus": "ได้รับเงินคืนแล้ว", "recovered": 2340, "repeat": "ไม่เกิดซ้ำ", "owner": "มินตรา", "evidenceLink": "เอกสารตัวอย่าง-003"},
+      {"no": 4, "orderNo": "คำสั่งซื้อ-260222-04", "channel": "ตลาดออนไลน์ (แพลตฟอร์มรอง)", "product": "กระบอกน้ำเก็บอุณหภูมิ 600 มล.", "sku": "สินค้า-กน-005", "partner": "ขนส่งไวทันใจ (จำลอง)", "category": "พัสดุสูญหาย / ตีกลับ", "detail": "สถานะค้างคลังปลายทางเกิน 10 วัน สูญหาย", "caseType": "เคลมบริษัทขนส่ง", "qty": 1, "incidentDate": "2026-02-22", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "คำร้องเคลมขนส่ง", "docRef": "อก-2569-004", "dueDate": "2026-03-04", "sentDate": "2026-03-07", "docStatus": "ตรวจยืนยันเรียบร้อย", "rootCause": "ป้ายบาร์โค้ดหลุดหายระหว่างขนย้ายทำให้พัสดุตกค้าง", "solution": "คืนเงินให้ลูกค้าและได้ค่าชดเชยจากขนส่งบางส่วน", "prevention": "ใช้สติ๊กเกอร์กันน้ำและแปะทับด้วยเทปใสทุกมุม", "decision": "อนุมัติชดเชย / ปิดรับเคลม", "caseStatus": "ปิดเคสแล้ว", "loss": 850, "resolutionType": "ยื่นเคลมขนส่ง", "claimMoneyStatus": "ได้รับเงินคืนแล้ว", "recovered": 600, "repeat": "ไม่เกิดซ้ำ", "owner": "ปิยะพร", "evidenceLink": "เอกสารตัวอย่าง-004"},
+      {"no": 5, "orderNo": "คำสั่งซื้อ-260312-05", "channel": "เว็บไซต์แบรนด์", "product": "ชุดเทียนหอมถั่วเหลือง 3 ก้อน", "sku": "สินค้า-ทห-008", "partner": "โรงงานกล่องรักษ์โลก (จำลอง)", "category": "สินค้ามีตำหนิจากโรงงาน", "detail": "กล่องของขวัญสีเพี้ยนและขอบกาวเปิดอ้า", "caseType": "เคลมโรงงาน / ซัพพลายเออร์", "qty": 10, "incidentDate": "2026-03-12", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "ใบแจ้งแก้ไขคู่ค้า", "docRef": "อก-2569-005", "dueDate": "2026-03-22", "sentDate": "2026-03-20", "docStatus": "ตรวจยืนยันเรียบร้อย", "rootCause": "โรงงานเปลี่ยนเกรดกาวโดยไม่แจ้งให้ร้านทราบล่วงหน้า", "solution": "ให้โรงงานผลิตส่งชดเชยใหม่ครบ 10 กล่อง", "prevention": "ออกใบรับรองมาตรฐานวัสดุก่อนขึ้นงานทุกออเดอร์", "decision": "อนุมัติชดเชย / ปิดรับเคลม", "caseStatus": "ปิดเคสแล้ว", "loss": 1500, "resolutionType": "หักยอดโรงงาน", "claimMoneyStatus": "ได้รับเงินคืนแล้ว", "recovered": 1500, "repeat": "ไม่เกิดซ้ำ", "owner": "มินตรา", "evidenceLink": "เอกสารตัวอย่าง-005"},
+      {"no": 6, "orderNo": "คำสั่งซื้อ-260328-06", "channel": "ตลาดออนไลน์ (แพลตฟอร์มหลัก)", "product": "ปลอกหมอนผ้าลินิน สีเทาอ่อน", "sku": "สินค้า-ปม-031", "partner": "ทีมแพ็กของร้านเอง", "category": "สินค้าไม่ครบ / ขาด", "detail": "ลูกค้าซื้อ 2 ชิ้น แต่ในพัสดุมีแค่ 1 ชิ้น", "caseType": "เคลมลูกค้าทั่วไป", "qty": 1, "incidentDate": "2026-03-28", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "สรุปคืนเงินลูกค้า", "docRef": "อก-2569-006", "dueDate": "2026-04-04", "sentDate": "2026-04-02", "docStatus": "ตรวจยืนยันเรียบร้อย", "rootCause": "พนักงานหยิบสินค้าพลาดเพราะไม่มีการนับทวนและถ่ายรูปก่อนปิดกล่อง", "solution": "ส่งชิ้นที่ขาดตามไปให้ฟรีโดยไม่เก็บค่าส่ง", "prevention": "บังคับถ่ายภาพสินค้าก่อนปิดกล่องแนบเลขคำสั่งซื้อ", "decision": "อนุมัติชดเชย / ปิดรับเคลม", "caseStatus": "ปิดเคสแล้ว", "loss": 420, "resolutionType": "ส่งสินค้าใหม่", "claimMoneyStatus": "ร้านรับผิดชอบเอง", "recovered": 0, "repeat": "ไม่เกิดซ้ำ", "owner": "ณัฐพล", "evidenceLink": ""},
+      {"no": 7, "orderNo": "คำสั่งซื้อ-260416-07", "channel": "ไลฟ์สด / วิดีโอสั้น", "product": "จานเซรามิกขอบทอง ชุด 4 ใบ", "sku": "สินค้า-จซ-012", "partner": "ขนส่งด่วนสายฟ้า (จำลอง)", "category": "สินค้าชำรุดจากขนส่ง", "detail": "จานแตก 2 ใบจากกล่องโดนของหนักทับ", "caseType": "เคลมบริษัทขนส่ง", "qty": 2, "incidentDate": "2026-04-16", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "คำร้องเคลมขนส่ง", "docRef": "อก-2569-007", "dueDate": "2026-04-26", "sentDate": "2026-04-24", "docStatus": "ตรวจยืนยันเรียบร้อย", "rootCause": "ขนส่งวางกล่องหนักทับซ้อนบนกล่องเซรามิก", "solution": "เคลมเต็มจำนวนจากขนส่งและโอนคืนลูกค้า", "prevention": "ใช้กล่องลูกฟูก 5 ชั้นและเพิ่มกระดาษลังคั่นทุกใบ", "decision": "อนุมัติชดเชย / ปิดรับเคลม", "caseStatus": "ปิดเคสแล้ว", "loss": 1290, "resolutionType": "ยื่นเคลมขนส่ง", "claimMoneyStatus": "ได้รับเงินคืนแล้ว", "recovered": 1290, "repeat": "เกิดซ้ำ", "owner": "ปิยะพร", "evidenceLink": "เอกสารตัวอย่าง-007"},
+      {"no": 8, "orderNo": "คำสั่งซื้อ-260509-08", "channel": "หน้าร้าน / ออกบูธ", "product": "ผ้าปูโต๊ะฝ้ายทอมือ ลายทาง", "sku": "สินค้า-ผป-009", "partner": "โรงงานผ้าทอบ้านสวน (จำลอง)", "category": "สินค้ามีตำหนิจากโรงงาน", "detail": "ตะเข็บข้างหลุดลุ่ยและมีรอยเปื้อนหมึก", "caseType": "เคลมโรงงาน / ซัพพลายเออร์", "qty": 3, "incidentDate": "2026-05-09", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "ใบแจ้งแก้ไขคู่ค้า", "docRef": "อก-2569-008", "dueDate": "2026-05-19", "sentDate": "2026-05-18", "docStatus": "ตรวจยืนยันเรียบร้อย", "rootCause": "ช่างเย็บไม่ได้ตรวจสอบด้ายกระสวยและคราบน้ำมันเครื่องก่อนพับ", "solution": "ส่งคืนโรงงานแก้ไขและลดราคารอบบิลหน้า", "prevention": "ให้โรงงานสุ่มถ่ายรูปตรวจคุณภาพ 20% ก่อนส่งมอบ", "decision": "อนุมัติชดเชย / ปิดรับเคลม", "caseStatus": "ปิดเคสแล้ว", "loss": 1950, "resolutionType": "หักยอดโรงงาน", "claimMoneyStatus": "ได้รับเงินคืนแล้ว", "recovered": 1950, "repeat": "ไม่เกิดซ้ำ", "owner": "มินตรา", "evidenceLink": "เอกสารตัวอย่าง-008"},
+      {"no": 9, "orderNo": "คำสั่งซื้อ-260527-09", "channel": "ตลาดออนไลน์ (แพลตฟอร์มหลัก)", "product": "แก้วเซรามิกเคลือบด้าน สีครีม", "sku": "สินค้า-กม-001", "partner": "ทีมแพ็กของร้านเอง", "category": "ลูกค้าขอคืนสินค้าทั่วไป", "detail": "ลูกค้าเปลี่ยนใจ ขอคืนสินค้าในสภาพสมบูรณ์", "caseType": "ตรวจสอบภายใน", "qty": 1, "incidentDate": "2026-05-27", "evidenceStatus": "ไม่ต้องส่งคืน", "needDoc": "ไม่ต้องทำ", "docType": "สรุปคืนเงินลูกค้า", "docRef": "บค-2569-009", "dueDate": "", "sentDate": "", "docStatus": "ไม่ต้องจัดทำ", "rootCause": "ลูกค้าซื้อสีไม่ตรงกับของตกแต่งบ้าน", "solution": "รับคืนเข้าสต็อกและอนุมัติคืนเงินตามนโยบายแพลตฟอร์ม", "prevention": "เพิ่มรูปเทียบแสงจริงในหน้าสินค้า", "decision": "อนุมัติชดเชย / ปิดรับเคลม", "caseStatus": "ปิดเคสแล้ว", "loss": 390, "resolutionType": "คืนเงินเต็มจำนวน", "claimMoneyStatus": "ไม่ต้องเคลม", "recovered": 0, "repeat": "ไม่เกิดซ้ำ", "owner": "ปิยะพร", "evidenceLink": ""},
+      {"no": 10, "orderNo": "คำสั่งซื้อ-260614-10", "channel": "ตลาดออนไลน์ (แพลตฟอร์มรอง)", "product": "กระเป๋าผ้าแคนวาส ทรงโท้ท", "sku": "สินค้า-กป-014", "partner": "ขนส่งพัสดุดี (จำลอง)", "category": "สินค้าชำรุดจากขนส่ง", "detail": "ซองพัสดุขาดและโดนฝน ทำให้ผ้าขึ้นรอยคราบน้ำ", "caseType": "เคลมบริษัทขนส่ง", "qty": 2, "incidentDate": "2026-06-14", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "คำร้องเคลมขนส่ง", "docRef": "อก-2569-010", "dueDate": "2026-06-24", "sentDate": "2026-06-29", "docStatus": "ตรวจยืนยันเรียบร้อย", "rootCause": "รถขนส่งผ้าใบคลุมรั่วช่วงฝนตกหนัก", "solution": "ขนส่งรับผิดชอบค่าเสียหาย 100%", "prevention": "เปลี่ยนมาใส่ถุงซิปล็อกกันน้ำชั้นในทุกออเดอร์หน้าฝน", "decision": "อนุมัติชดเชย / ปิดรับเคลม", "caseStatus": "ปิดเคสแล้ว", "loss": 980, "resolutionType": "ยื่นเคลมขนส่ง", "claimMoneyStatus": "ได้รับเงินคืนแล้ว", "recovered": 980, "repeat": "ไม่เกิดซ้ำ", "owner": "ณัฐพล", "evidenceLink": "เอกสารตัวอย่าง-010"},
+      {"no": 11, "orderNo": "คำสั่งซื้อ-260711-11", "channel": "แชทเพจ / ไลน์ร้านค้า", "product": "ขวดสเปรย์น้ำหอมฉีดหมอน 100 มล.", "sku": "สินค้า-สน-019", "partner": "โรงงานแก้วใสการพิมพ์ (จำลอง)", "category": "บรรจุภัณฑ์รั่วซึม / แตก", "detail": "หัวสเปรย์กดไม่ลง 4 ขวด สปริงค้าง", "caseType": "เคลมโรงงาน / ซัพพลายเออร์", "qty": 4, "incidentDate": "2026-07-11", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "ใบแจ้งแก้ไขคู่ค้า", "docRef": "อก-2569-011", "dueDate": "2026-07-21", "sentDate": "2026-07-20", "docStatus": "ตรวจยืนยันเรียบร้อย", "rootCause": "สปริงหัวปั๊มจากซัพพลายเออร์ย่อยประกอบเอียง", "solution": "ส่งชิ้นส่วนหัวปั๊มเปลี่ยนใหม่ให้ลูกค้าและร้าน", "prevention": "สุ่มทดสอบกดหัวปั๊ม 10% ทุกล็อตเข้าคลัง", "decision": "อนุมัติชดเชย / ปิดรับเคลม", "caseStatus": "ปิดเคสแล้ว", "loss": 1400, "resolutionType": "ส่งสินค้าใหม่", "claimMoneyStatus": "ได้รับเงินคืนแล้ว", "recovered": 1400, "repeat": "เกิดซ้ำ", "owner": "มินตรา", "evidenceLink": "เอกสารตัวอย่าง-011"},
+      {"no": 12, "orderNo": "คำสั่งซื้อ-260805-12", "channel": "ตลาดออนไลน์ (แพลตฟอร์มหลัก)", "product": "กระบอกน้ำเก็บอุณหภูมิ 600 มล.", "sku": "สินค้า-กน-005", "partner": "ขนส่งไวทันใจ (จำลอง)", "category": "สินค้าชำรุดจากขนส่ง", "detail": "ก้นกระบอกบุบลึก 1 ใบ วางไม่ตั้ง", "caseType": "เคลมบริษัทขนส่ง", "qty": 1, "incidentDate": "2026-08-05", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "คำร้องเคลมขนส่ง", "docRef": "อก-2569-012", "dueDate": "2026-08-15", "sentDate": "2026-08-13", "docStatus": "ตรวจยืนยันเรียบร้อย", "rootCause": "พัสดุตกหล่นจากสายพานคัดแยก", "solution": "ชดเชยโค้ดส่วนลดและโอนคืนส่วนต่างให้ลูกค้า", "prevention": "เสริมมุมโฟมรองก้นกระบอกก่อนลงกล่อง", "decision": "อนุมัติชดเชย / ปิดรับเคลม", "caseStatus": "ปิดเคสแล้ว", "loss": 850, "resolutionType": "คืนเงินบางส่วน", "claimMoneyStatus": "ยื่นเคลมแล้วรอโอน", "recovered": 0, "repeat": "ไม่เกิดซ้ำ", "owner": "ปิยะพร", "evidenceLink": "เอกสารตัวอย่าง-012"},
+      {"no": 13, "orderNo": "คำสั่งซื้อ-260918-13", "channel": "ไลฟ์สด / วิดีโอสั้น", "product": "ชุดแก้วกาแฟพร้อมจานรอง", "sku": "สินค้า-กม-033", "partner": "ขนส่งด่วนสายฟ้า (จำลอง)", "category": "สินค้าชำรุดจากขนส่ง", "detail": "หูถ้วยหลุดและจานรองร้าว 3 ชุด", "caseType": "เคลมบริษัทขนส่ง", "qty": 3, "incidentDate": "2026-09-18", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "คำร้องเคลมขนส่ง", "docRef": "อก-2569-013", "dueDate": "2026-09-28", "sentDate": "2026-10-02", "docStatus": "ส่งเอกสารแล้ว", "rootCause": "กล่องแตกด้านข้างจากการกระแทกในรถส่ง", "solution": "ส่งชุดใหม่ให้ลูกค้าแล้ว อยู่ระหว่างตามผลโอนเคลมขนส่ง", "prevention": "ทดลองเปลี่ยนบริษัทขนส่งสำหรับกลุ่มเครื่องแก้ว", "decision": "รอพิจารณา", "caseStatus": "กำลังดำเนินการ", "loss": 1770, "resolutionType": "ยื่นเคลมขนส่ง", "claimMoneyStatus": "ยื่นเคลมแล้วรอโอน", "recovered": 0, "repeat": "เกิดซ้ำ", "owner": "มินตรา", "evidenceLink": "เอกสารตัวอย่าง-013"},
+      {"no": 14, "orderNo": "คำสั่งซื้อ-261012-14", "channel": "ตลาดออนไลน์ (แพลตฟอร์มรอง)", "product": "ปลอกหมอนผ้าลินิน สีเทาอ่อน", "sku": "สินค้า-ปม-031", "partner": "โรงงานผ้าทอบ้านสวน (จำลอง)", "category": "ของส่งผิดรุ่น / สี / ไซซ์", "detail": "ติดป้ายไซซ์ใหญ่บนตัวสินค้าไซซ์กลาง จำนวน 5 ชิ้น", "caseType": "เคลมโรงงาน / ซัพพลายเออร์", "qty": 5, "incidentDate": "2026-10-12", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "ใบแจ้งแก้ไขคู่ค้า", "docRef": "อก-2569-014", "dueDate": "2026-10-22", "sentDate": "2026-10-21", "docStatus": "ส่งเอกสารแล้ว", "rootCause": "โรงงานเย็บติดป้ายไซซ์สลับกองผ้าตอนแพ็ก", "solution": "คัดแยกสต็อกใหม่และแจ้งเคลมหักยอดโรงงาน", "prevention": "วัดขนาดจริงสุ่มตรวจรับเข้าล็อตละ 5 ชิ้น", "decision": "รอพิจารณา", "caseStatus": "กำลังดำเนินการ", "loss": 2100, "resolutionType": "หักยอดโรงงาน", "claimMoneyStatus": "รอติดตามเงินคืน", "recovered": 0, "repeat": "ไม่เกิดซ้ำ", "owner": "ณัฐพล", "evidenceLink": "เอกสารตัวอย่าง-014"},
+      {"no": 15, "orderNo": "คำสั่งซื้อ-261106-15", "channel": "ตลาดออนไลน์ (แพลตฟอร์มหลัก)", "product": "จานเซรามิกขอบทอง ชุด 4 ใบ", "sku": "สินค้า-จซ-012", "partner": "ขนส่งด่วนสายฟ้า (จำลอง)", "category": "พัสดุสูญหาย / ตีกลับ", "detail": "ขนส่งตีกลับโดยไม่โทรติดต่อลูกค้า ของแตก 1 ชุด", "caseType": "เคลมบริษัทขนส่ง", "qty": 1, "incidentDate": "2026-11-06", "evidenceStatus": "รอรูป / หลักฐานเพิ่มเติม", "needDoc": "ต้องทำ", "docType": "คำร้องเคลมขนส่ง", "docRef": "อก-2569-015", "dueDate": "2026-11-16", "sentDate": "", "docStatus": "ยังไม่จัดทำ", "rootCause": "รอภาพถ่ายพัสดุและใบเสร็จรับคืนจากสาขาปลายทาง", "solution": "อยู่ระหว่างทวงเอกสารปิดเคลม", "prevention": "", "decision": "รอพิจารณา", "caseStatus": "กำลังดำเนินการ", "loss": 645, "resolutionType": "ยื่นเคลมขนส่ง", "claimMoneyStatus": "รอติดตามเงินคืน", "recovered": 0, "repeat": "เกิดซ้ำ", "owner": "ปิยะพร", "evidenceLink": ""},
+      {"no": 16, "orderNo": "คำสั่งซื้อ-261124-16", "channel": "แชทเพจ / ไลน์ร้านค้า", "product": "ก้านไม้หอมปรับอากาศ กลิ่นมะลิ", "sku": "สินค้า-กม-022", "partner": "ทีมแพ็กของร้านเอง", "category": "สินค้าไม่ครบ / ขาด", "detail": "ลืมใส่ก้านไม้หวาย 2 มัดลงในกล่อง", "caseType": "เคลมลูกค้าทั่วไป", "qty": 2, "incidentDate": "2026-11-24", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "บันทึกตรวจสอบภายใน", "docRef": "อก-2569-016", "dueDate": "2026-12-04", "sentDate": "", "docStatus": "กำลังร่างเอกสาร", "rootCause": "ไม่มีใบรายการเช็กของย่อยสำหรับสินค้าที่เป็นชุด", "solution": "ส่งก้านไม้หวายตามให้ลูกค้าฟรีแล้ว", "prevention": "ทำใบจัดของแยกช่องส่วนประกอบทุกชุด", "decision": "รอพิจารณา", "caseStatus": "กำลังดำเนินการ", "loss": 320, "resolutionType": "ส่งสินค้าใหม่", "claimMoneyStatus": "ร้านรับผิดชอบเอง", "recovered": 0, "repeat": "อยู่ระหว่างตรวจสอบ", "owner": "ณัฐพล", "evidenceLink": ""},
+      {"no": 17, "orderNo": "คำสั่งซื้อ-261209-17", "channel": "เว็บไซต์แบรนด์", "product": "กล่องของขวัญคราฟต์ ลายพิเศษ", "sku": "สินค้า-กล-040", "partner": "โรงงานกล่องรักษ์โลก (จำลอง)", "category": "สินค้ามีตำหนิจากโรงงาน", "detail": "งานพิมพ์โลโก้เลอะหมึก 12 ใบ ใช้ส่งปีใหม่ไม่ได้", "caseType": "เคลมโรงงาน / ซัพพลายเออร์", "qty": 12, "incidentDate": "2026-12-09", "evidenceStatus": "ได้รับครบแล้ว", "needDoc": "ต้องทำ", "docType": "ใบแจ้งแก้ไขคู่ค้า", "docRef": "อก-2569-017", "dueDate": "2026-12-19", "sentDate": "2026-12-18", "docStatus": "ส่งเอกสารแล้ว", "rootCause": "ลูกกลิ้งพิมพ์เปื้อนหมึกค้างจากออเดอร์ก่อนหน้า", "solution": "เร่งขอให้โรงงานพิมพ์แก้ล็อตด่วนก่อนสิ้นปี", "prevention": "", "decision": "รอพิจารณา", "caseStatus": "กำลังดำเนินการ", "loss": 1800, "resolutionType": "หักยอดโรงงาน", "claimMoneyStatus": "รอติดตามเงินคืน", "recovered": 0, "repeat": "ไม่ทราบ", "owner": "มินตรา", "evidenceLink": "เอกสารตัวอย่าง-017"},
+      {"no": 18, "orderNo": "คำสั่งซื้อ-261221-18", "channel": "ไลฟ์สด / วิดีโอสั้น", "product": "ชุดเทียนหอมถั่วเหลือง 3 ก้อน", "sku": "สินค้า-ทห-008", "partner": "ขนส่งพัสดุดี (จำลอง)", "category": "สินค้าชำรุดจากขนส่ง", "detail": "ฝาแก้วร้าว 1 ชิ้นจากการขนส่งต่างจังหวัด", "caseType": "เคลมบริษัทขนส่ง", "qty": 1, "incidentDate": "2026-12-21", "evidenceStatus": "รอรูป / หลักฐานเพิ่มเติม", "needDoc": "ต้องทำ", "docType": "คำร้องเคลมขนส่ง", "docRef": "อก-2569-018", "dueDate": "2026-12-26", "sentDate": "", "docStatus": "ยังไม่จัดทำ", "rootCause": "", "solution": "", "prevention": "", "decision": "รอพิจารณา", "caseStatus": "กำลังดำเนินการ", "loss": 520, "resolutionType": "ยื่นเคลมขนส่ง", "claimMoneyStatus": "รอติดตามเงินคืน", "recovered": 0, "repeat": "อยู่ระหว่างตรวจสอบ", "owner": "ปิยะพร", "evidenceLink": ""}
+    ];
+
+    const QUICK_SAMPLES = [
+      { product: 'ชุดแก้วกาแฟเซรามิก สีครีม', sku: 'สินค้า-กม-041', partner: 'ขนส่งด่วนสายฟ้า (จำลอง)', category: 'สินค้าชำรุดจากขนส่ง', detail: 'หูแก้วร้าว 2 ใบจากกล่องถูกกระแทก', qty: 2, loss: 960, repeat: 'เกิดซ้ำ' },
+      { product: 'ขวดสเปรย์น้ำหอมปรับอากาศ', sku: 'สินค้า-สน-025', partner: 'โรงงานแก้วใสการพิมพ์ (จำลอง)', category: 'บรรจุภัณฑ์รั่วซึม / แตก', detail: 'หัวสเปรย์ซึมรอบคอขวด 3 ขวด', qty: 3, loss: 1050, repeat: 'เกิดซ้ำ' },
+      { product: 'ปลอกหมอนลินิน สีเบจ', sku: 'สินค้า-ปม-038', partner: 'ทีมแพ็กของร้านเอง', category: 'ของส่งผิดรุ่น / สี / ไซซ์', detail: 'แพ็กสลับไซซ์ M กับ L ส่งให้ลูกค้า', qty: 1, loss: 420, repeat: 'ไม่เกิดซ้ำ' }
+    ];
+    let sampleIdx = 0;
+
+    let state = { cases: [], selectedYear: 2569, useToday: false, refDate: DEFAULT_REF_DATE, activeTab: 'form', modalNo: null };
+    let charts = { monthly: null, category: null, channel: null, partner: null };
+
+    // LocalStorage helpers
+    function loadCases() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(SEED_CASES));
+    }
+    function saveCases() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cases)); } catch (e) {}
+    }
+
+    // Exact Excel Formula Equivalents
+    function parseDateUTC(str) {
+      if (!str) return null;
+      const p = str.split('-').map(Number);
+      if (p.length !== 3 || p.some(isNaN)) return null;
+      return new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    }
+    function diffDays(aStr, bStr) {
+      const a = parseDateUTC(aStr), b = parseDateUTC(bStr);
+      if (!a || !b) return 0;
+      return Math.round((a.getTime() - b.getTime()) / 86400000);
+    }
+    function addDaysISO(dateStr, days) {
+      const d = parseDateUTC(dateStr);
+      if (!d) return '';
+      d.setUTCDate(d.getUTCDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+    function getTodayISO() {
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+    }
+    function fmtThaiDate(str) {
+      const d = parseDateUTC(str);
+      if (!d) return '-';
+      return `${d.getUTCDate()} ${THAI_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear() + 543}`;
+    }
+    function getYearBE(c) {
+      const d = parseDateUTC(c.incidentDate);
+      return d ? d.getUTCFullYear() + 543 : state.selectedYear;
+    }
+    function getMonthIdx(c) {
+      const d = parseDateUTC(c.incidentDate);
+      return d ? d.getUTCMonth() : 0;
+    }
+    function computeCode(c) {
+      return `คล-${getYearBE(c)}-${String(c.no).padStart(3, '0')}`;
+    }
+    function computeAging(c) {
+      if (!c.incidentDate) return 0;
+      return c.sentDate ? diffDays(c.sentDate, c.incidentDate) : diffDays(state.refDate, c.incidentDate);
+    }
+    function computeDueStatus(c) {
+      if (c.needDoc !== 'ต้องทำ') return '-';
+      if (c.docStatus === 'ส่งเอกสารแล้ว' || c.docStatus === 'ตรวจยืนยันเรียบร้อย') {
+        if (!c.sentDate) return 'โปรดระบุวันส่ง';
+        if (!c.dueDate) return 'ตรงเวลา';
+        return diffDays(c.sentDate, c.dueDate) > 0 ? 'ส่งล่าช้า' : 'ตรงเวลา';
+      }
+      if (!c.dueDate) return 'โปรดระบุกำหนดส่ง';
+      if (diffDays(state.refDate, c.dueDate) > 0) return 'เกินกำหนด';
+      if (diffDays(c.dueDate, state.refDate) <= WARNING_DAYS) return 'ใกล้ครบกำหนด';
+      return 'ยังไม่ครบกำหนด';
+    }
+    function computePending(c) {
+      if (c.claimMoneyStatus === 'รอติดตามเงินคืน' || c.claimMoneyStatus === 'ยื่นเคลมแล้วรอโอน') {
+        return Math.max(0, (Number(c.loss) || 0) - (Number(c.recovered) || 0));
+      }
+      return 0;
+    }
+    function fmtMoney(n) { return Number(n || 0).toLocaleString('th-TH'); }
+    function badgeDue(status) {
+      const map = {
+        'เกินกำหนด': 'bg-[#F9EDE9] text-[#B25442] border-[#E6D1CB]',
+        'ใกล้ครบกำหนด': 'bg-[#FBF3E4] text-[#B5843A] border-[#E8D9BC]',
+        'ส่งล่าช้า': 'bg-[#F9F1E8] text-[#9B6E41] border-[#E3D3C1]',
+        'ตรงเวลา': 'bg-[#EEF2EF] text-[#4A6656] border-[#D4DDD7]',
+        'ยังไม่ครบกำหนด': 'bg-[#EDF1F5] text-[#4A6075] border-[#D4DCE4]',
+        '-': 'bg-[#F3EFEA] text-[#989085] border-[#E6E0D7]'
+      };
+      return `<span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${map[status] || map['-']}">${status}</span>`;
+    }
+    function getYearCases() { return state.cases.filter(c => getYearBE(c) === state.selectedYear); }
+    function nextNo() { return state.cases.reduce((m, c) => Math.max(m, Number(c.no) || 0), 0) + 1; }
+
+    function showToast(msg, actionLabel, actionFn) {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto bg-[#4A6656] text-white px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm flex items-center justify-between gap-3 transition-all';
+      el.innerHTML = `<span>${msg}</span>${actionLabel ? `<button class="underline font-semibold whitespace-nowrap cursor-pointer">${actionLabel}</button>` : ''}`;
+      if (actionLabel && actionFn) el.querySelector('button').onclick = () => { actionFn(); el.remove(); };
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 4000);
+    }
+
+    function pulseKPIs() {
+      for (let i = 1; i <= 6; i++) {
+        const el = document.getElementById('kpiCard' + i);
+        el.classList.remove('kpi-updated');
+        void el.offsetWidth;
+        el.classList.add('kpi-updated');
+      }
+    }
+
+    // View switching (Landing <-> Sandbox)
+    function openSandbox(tab = 'form') {
+      document.getElementById('view-landing').classList.add('hidden');
+      document.getElementById('view-sandbox').classList.remove('hidden');
+      switchTab(tab);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function openLanding() {
+      document.getElementById('view-sandbox').classList.add('hidden');
+      document.getElementById('view-landing').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.qb-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
+      renderAll();
+    }
+
+    // Populate Dropdowns
+    function initDropdowns() {
+      Object.entries(DROPDOWNS).forEach(([key, items]) => {
+        const el = document.getElementById('f_' + key);
+        if (el) el.innerHTML = items.map(v => `<option value="${v}">${v}</option>`).join('');
+      });
+      const fp = document.getElementById('filterPartner');
+      fp.innerHTML = `<option value="">คู่ค้า/ขนส่ง: ทั้งหมด</option>` + DROPDOWNS.partner.map(v => `<option value="${v}">${v}</option>`).join('');
+    }
+
+    // Render KPIs
+    function renderKPIs() {
+      const list = getYearCases();
+      const open = list.filter(c => c.caseStatus === 'กำลังดำเนินการ').length;
+      const closed = list.filter(c => c.caseStatus === 'ปิดเคสแล้ว').length;
+      const qty = list.reduce((s, c) => s + (Number(c.qty) || 0), 0);
+      const overdue = list.filter(c => computeDueStatus(c) === 'เกินกำหนด').length;
+      const soon = list.filter(c => computeDueStatus(c) === 'ใกล้ครบกำหนด').length;
+      const loss = list.reduce((s, c) => s + (Number(c.loss) || 0), 0);
+      const pend = list.reduce((s, c) => s + computePending(c), 0);
+      const rec = list.reduce((s, c) => s + (Number(c.recovered) || 0), 0);
+      const pct = loss > 0 ? ((rec / loss) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpiTotalCases').textContent = list.length;
+      document.getElementById('kpiCasesSub').textContent = `กำลังดำเนินการ ${open} · ปิดแล้ว ${closed}`;
+      document.getElementById('kpiTotalQty').textContent = fmtMoney(qty);
+      document.getElementById('kpiOverdueDocs').textContent = overdue;
+      document.getElementById('kpiDueSoonSub').textContent = `ใกล้ครบกำหนด ${soon} ฉบับ`;
+      document.getElementById('kpiTotalLoss').textContent = fmtMoney(loss);
+      document.getElementById('kpiPendingClaim').textContent = fmtMoney(pend);
+      document.getElementById('kpiRecovered').textContent = fmtMoney(rec);
+      document.getElementById('kpiRecoveredPct').textContent = `คิดเป็น ${pct}%`;
+      document.querySelectorAll('.js-year-text').forEach(el => el.textContent = state.selectedYear);
+      document.getElementById('refDateLabel').textContent = `อ้างอิง: ${fmtThaiDate(state.refDate)}${state.useToday ? ' (วันนี้)' : ''}`;
+    }
+
+    function updateFormPreview() {
+      const editNo = document.getElementById('editId').value;
+      const no = editNo ? Number(editNo) : nextNo();
+      const draft = {
+        no,
+        incidentDate: document.getElementById('f_incidentDate').value || state.refDate,
+        needDoc: document.getElementById('f_needDoc').value,
+        dueDate: document.getElementById('f_dueDate').value,
+        sentDate: document.getElementById('f_sentDate').value,
+        docStatus: document.getElementById('f_docStatus').value,
+        loss: Number(document.getElementById('f_loss').value) || 0,
+        recovered: Number(document.getElementById('f_recovered').value) || 0,
+        claimMoneyStatus: document.getElementById('f_claimMoneyStatus').value
+      };
+      document.getElementById('pv_caseCode').textContent = computeCode(draft);
+      document.getElementById('pv_monthYear').textContent = `${THAI_MONTHS[getMonthIdx(draft)]} ${getYearBE(draft)}`;
+      document.getElementById('pv_aging').textContent = `${computeAging(draft)} วัน`;
+      document.getElementById('pv_dueStatus').innerHTML = badgeDue(computeDueStatus(draft));
+      document.getElementById('pv_pendingMoney').textContent = `+${fmtMoney(computePending(draft))} บาท`;
+    }
+
+    function renderRecentCases() {
+      const recent = [...state.cases].sort((a, b) => b.no - a.no).slice(0, 3);
+      document.getElementById('recentCasesList').innerHTML = recent.map(c => `
+        <div class="p-3 rounded-xl bg-[#FAF8F5] border border-[#E6E0D7] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-mono font-semibold text-[#2C2A27]">${computeCode(c)}</span>
+              ${c.isNew ? '<span class="px-1.5 py-0.2 rounded bg-[#EEF2EF] text-[#4A6656] text-[10px] font-semibold">ทดลองใหม่</span>' : ''}
+            </div>
+            <div class="text-[#6E685F] truncate">${c.product}</div>
+          </div>
+          <button onclick="openCaseModal(${c.no})" class="text-[#4A6656] font-semibold shrink-0 hover:underline cursor-pointer">ดู</button>
+        </div>
+      `).join('');
+    }
+
+    function renderFallbackBars(wrapId, labels, values, color, unit) {
+      const max = Math.max(1, ...values);
+      document.getElementById(wrapId).innerHTML = `<div class="space-y-2 h-full overflow-y-auto text-xs pr-1">
+        ${labels.map((l, i) => `<div><div class="flex justify-between mb-0.5"><span class="truncate pr-2 text-[#6E685F]">${l}</span><span class="font-semibold text-[#2C2A27]">${fmtMoney(values[i])} ${unit}</span></div><div class="w-full h-2.5 bg-[#F3EFEA] rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:${(values[i]/max)*100}%; background:${color}"></div></div></div>`).join('')}
+      </div>`;
+    }
+
+    function renderDashboard() {
+      const list = getYearCases();
+      const mLoss = Array(12).fill(0), mRec = Array(12).fill(0), mPend = Array(12).fill(0), mCnt = Array(12).fill(0), mQty = Array(12).fill(0);
+      list.forEach(c => {
+        const i = getMonthIdx(c);
+        mLoss[i] += Number(c.loss) || 0;
+        mRec[i] += Number(c.recovered) || 0;
+        mPend[i] += computePending(c);
+        mCnt[i]++;
+        mQty[i] += Number(c.qty) || 0;
+      });
+      const sum = arr => arr.reduce((a, b) => a + b, 0);
+      document.getElementById('monthlyTableBody').innerHTML = THAI_MONTHS.map((m, i) => `
+        <tr class="hover:bg-[#FAF8F5]">
+          <td class="py-2 px-3 font-medium">${m}</td>
+          <td class="py-2 px-2 text-right">${mCnt[i] || '-'}</td>
+          <td class="py-2 px-2 text-right">${mQty[i] || '-'}</td>
+          <td class="py-2 px-2 text-right font-medium">${mLoss[i] ? fmtMoney(mLoss[i]) : '-'}</td>
+          <td class="py-2 px-2 text-right text-[#4A6656] font-medium">${mRec[i] ? fmtMoney(mRec[i]) : '-'}</td>
+          <td class="py-2 px-2 text-right text-[#B5843A] font-medium">${mPend[i] ? fmtMoney(mPend[i]) : '-'}</td>
+        </tr>`).join('') + `
+        <tr class="bg-[#F3EFEA] font-semibold">
+          <td class="py-2.5 px-3">รวมทั้งปี</td>
+          <td class="py-2.5 px-2 text-right">${sum(mCnt)}</td>
+          <td class="py-2.5 px-2 text-right">${sum(mQty)}</td>
+          <td class="py-2.5 px-2 text-right">${fmtMoney(sum(mLoss))}</td>
+          <td class="py-2.5 px-2 text-right text-[#4A6656]">${fmtMoney(sum(mRec))}</td>
+          <td class="py-2.5 px-2 text-right text-[#B5843A]">${fmtMoney(sum(mPend))}</td>
+        </tr>`;
+
+      const catMap = {}, chMap = {};
+      list.forEach(c => {
+        catMap[c.category] = (catMap[c.category] || 0) + 1;
+        chMap[c.channel] = (chMap[c.channel] || 0) + (Number(c.loss) || 0);
+      });
+
+      if (typeof Chart === 'undefined') {
+        renderFallbackBars('monthlyChartWrap', THAI_MONTHS, mLoss, '#B25442', 'บ.');
+        renderFallbackBars('categoryChartWrap', Object.keys(catMap), Object.values(catMap), '#4A6656', 'เคส');
+        renderFallbackBars('channelChartWrap', Object.keys(chMap), Object.values(chMap), '#4A6075', 'บ.');
+        return;
+      }
+
+      if (charts.monthly) charts.monthly.destroy();
+      charts.monthly = new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+        data: {
+          labels: THAI_MONTHS,
+          datasets: [
+            { label: 'ความเสียหาย (บ.)', data: mLoss, backgroundColor: '#D69A8D', borderRadius: 4 },
+            { label: 'ได้รับเงินเคลมคืน (บ.)', data: mRec, backgroundColor: '#4A6656', borderRadius: 4 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { family: 'Noto Sans Thai' } } } }, scales: { y: { beginAtZero: true, grid: { color: '#F3EFEA' } }, x: { grid: { display: false } } } }
+      });
+
+      if (charts.category) charts.category.destroy();
+      charts.category = new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: { labels: Object.keys(catMap), datasets: [{ data: Object.values(catMap), backgroundColor: ['#4A6656', '#4A6075', '#B5843A', '#B25442', '#7A6374', '#9B6E41', '#989085'], borderColor: '#FFFFFF', borderWidth: 2 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11, family: 'Noto Sans Thai' } } } } }
+      });
+
+      if (charts.channel) charts.channel.destroy();
+      charts.channel = new Chart(document.getElementById('channelChart'), {
+        type: 'bar',
+        data: { labels: Object.keys(chMap), datasets: [{ label: 'ความเสียหาย (บ.)', data: Object.values(chMap), backgroundColor: '#4A6075', borderRadius: 4 }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: '#F3EFEA' } }, y: { grid: { display: false } } } }
+      });
+    }
+
+    function renderRecords() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const st = document.getElementById('filterCaseStatus').value;
+      const due = document.getElementById('filterDueStatus').value;
+      const pt = document.getElementById('filterPartner').value;
+      const list = getYearCases().filter(c => {
+        if (q && !(computeCode(c).toLowerCase().includes(q) || c.orderNo.toLowerCase().includes(q) || c.product.toLowerCase().includes(q) || c.partner.toLowerCase().includes(q))) return false;
+        if (st && c.caseStatus !== st) return false;
+        if (due && computeDueStatus(c) !== due) return false;
+        if (pt && c.partner !== pt) return false;
+        return true;
+      }).sort((a, b) => b.no - a.no);
+
+      document.getElementById('recordCountLabel').textContent = list.length;
+      document.getElementById('recordsTableBody').innerHTML = list.map(c => `
+        <tr class="hover:bg-[#FAF8F5]">
+          <td class="py-3 px-3 font-mono font-semibold text-[#2C2A27] whitespace-nowrap">${computeCode(c)}</td>
+          <td class="py-3 px-3 whitespace-nowrap"><div class="font-medium">${fmtThaiDate(c.incidentDate)}</div><div class="text-[11px] text-[#989085]">${c.orderNo}</div></td>
+          <td class="py-3 px-3 max-w-[220px]"><div class="font-medium truncate">${c.product}</div><div class="text-[11px] text-[#6E685F] truncate">${c.detail}</div></td>
+          <td class="py-3 px-3 text-[#6E685F] whitespace-nowrap">${c.partner}</td>
+          <td class="py-3 px-2 text-center">${c.qty}</td>
+          <td class="py-3 px-2 text-center">${badgeDue(computeDueStatus(c))}</td>
+          <td class="py-3 px-2 text-right font-semibold">${fmtMoney(c.loss)}</td>
+          <td class="py-3 px-2 text-right text-[#4A6656] font-semibold">${fmtMoney(c.recovered)}</td>
+          <td class="py-3 px-3 text-center whitespace-nowrap">
+            <button onclick="openCaseModal(${c.no})" class="px-2.5 py-1 rounded-full bg-[#F3EFEA] text-[#2C2A27] text-[11px] font-medium cursor-pointer">ดู</button>
+            <button onclick="startEditCase(${c.no})" class="px-2.5 py-1 rounded-full bg-[#FBF3E4] text-[#B5843A] text-[11px] font-medium cursor-pointer">แก้</button>
+            <button onclick="deleteCase(${c.no})" class="px-2.5 py-1 rounded-full bg-[#F9EDE9] text-[#B25442] text-[11px] font-medium cursor-pointer">ลบ</button>
+          </td>
+        </tr>`).join('') || `<tr><td colspan="9" class="py-8 text-center text-[#989085]">ไม่พบรายการที่ตรงกับเงื่อนไข</td></tr>`;
+    }
+
+    function renderPartners() {
+      const list = getYearCases();
+      const rows = DROPDOWNS.partner.map(p => {
+        const sub = list.filter(c => c.partner === p);
+        const cnt = sub.length;
+        const qty = sub.reduce((s, c) => s + (Number(c.qty) || 0), 0);
+        const loss = sub.reduce((s, c) => s + (Number(c.loss) || 0), 0);
+        const rec = sub.reduce((s, c) => s + (Number(c.recovered) || 0), 0);
+        const pend = sub.reduce((s, c) => s + computePending(c), 0);
+        const over = sub.filter(c => computeDueStatus(c) === 'เกินกำหนด').length;
+        const rep = sub.filter(c => c.repeat === 'เกิดซ้ำ').length;
+        const risk = (over > 0 || rep >= 2) ? 'ต้องเร่งติดตามด่วน' : ((rep === 1 || cnt >= 3) ? 'เฝ้าระวัง' : 'ปกติ');
+        return { p, cnt, qty, loss, rec, pend, over, rep, risk };
+      });
+      const badge = r => r === 'ต้องเร่งติดตามด่วน'
+        ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F9EDE9] text-[#B25442] border border-[#E6D1CB]">${r}</span>`
+        : (r === 'เฝ้าระวัง' ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FBF3E4] text-[#B5843A] border border-[#E8D9BC]">${r}</span>` : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF2EF] text-[#4A6656] border border-[#D4DDD7]">${r}</span>`);
+
+      document.getElementById('partnersTableBody').innerHTML = rows.map(r => `
+        <tr class="hover:bg-[#FAF8F5]">
+          <td class="py-3 px-3 font-medium whitespace-nowrap">${r.p}</td>
+          <td class="py-3 px-2 text-right">${r.cnt}</td>
+          <td class="py-3 px-2 text-right">${r.qty}</td>
+          <td class="py-3 px-2 text-right font-semibold">${fmtMoney(r.loss)}</td>
+          <td class="py-3 px-2 text-right text-[#4A6656]">${fmtMoney(r.rec)}</td>
+          <td class="py-3 px-2 text-right text-[#B5843A] font-semibold">${fmtMoney(r.pend)}</td>
+          <td class="py-3 px-2 text-center font-semibold ${r.over ? 'text-[#B25442]' : 'text-[#989085]'}">${r.over}</td>
+          <td class="py-3 px-2 text-center font-semibold ${r.rep ? 'text-[#B5843A]' : 'text-[#989085]'}">${r.rep}</td>
+          <td class="py-3 px-3 text-center whitespace-nowrap">${badge(r.risk)}</td>
+        </tr>`).join('');
+
+      if (typeof Chart === 'undefined') {
+        renderFallbackBars('partnerChartWrap', rows.map(r => r.p), rows.map(r => r.loss), '#B25442', 'บ.');
+        return;
+      }
+      if (charts.partner) charts.partner.destroy();
+      charts.partner = new Chart(document.getElementById('partnerChart'), {
+        type: 'bar',
+        data: {
+          labels: rows.map(r => r.p.replace(' (จำลอง)', '')),
+          datasets: [
+            { label: 'ความเสียหาย', data: rows.map(r => r.loss), backgroundColor: '#D69A8D', borderRadius: 4 },
+            { label: 'ได้รับเงินคืน', data: rows.map(r => r.rec), backgroundColor: '#4A6656', borderRadius: 4 },
+            { label: 'เคลมค้างติดตาม', data: rows.map(r => r.pend), backgroundColor: '#B5843A', borderRadius: 4 }
+          ]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { font: { family: 'Noto Sans Thai' } } } }, scales: { x: { beginAtZero: true, grid: { color: '#F3EFEA' } }, y: { grid: { display: false } } } }
+      });
+    }
+
+    function renderDocs() {
+      const f = document.getElementById('filterDocDue').value;
+      const docs = getYearCases().filter(c => c.needDoc === 'ต้องทำ');
+      document.getElementById('docKpiTotal').textContent = docs.length;
+      document.getElementById('docKpiDone').textContent = docs.filter(c => c.docStatus === 'ส่งเอกสารแล้ว' || c.docStatus === 'ตรวจยืนยันเรียบร้อย').length;
+      document.getElementById('docKpiOverdue').textContent = docs.filter(c => computeDueStatus(c) === 'เกินกำหนด').length;
+      document.getElementById('docKpiSoon').textContent = docs.filter(c => computeDueStatus(c) === 'ใกล้ครบกำหนด').length;
+      document.getElementById('docKpiLate').textContent = docs.filter(c => computeDueStatus(c) === 'ส่งล่าช้า').length;
+
+      const filtered = docs.filter(c => !f || computeDueStatus(c) === f);
+      document.getElementById('docsTableBody').innerHTML = filtered.map(c => `
+        <tr class="hover:bg-[#FAF8F5]">
+          <td class="py-3 px-3 font-mono font-semibold">${computeCode(c)}</td>
+          <td class="py-3 px-3">${c.docRef || '-'}</td>
+          <td class="py-3 px-3">${c.docType}</td>
+          <td class="py-3 px-3 text-[#6E685F]">${c.partner}</td>
+          <td class="py-3 px-3 whitespace-nowrap">${fmtThaiDate(c.dueDate)}</td>
+          <td class="py-3 px-3 whitespace-nowrap">${fmtThaiDate(c.sentDate)}</td>
+          <td class="py-3 px-2 text-center">${computeAging(c)} วัน</td>
+          <td class="py-3 px-2 text-center">${badgeDue(computeDueStatus(c))}</td>
+          <td class="py-3 px-3 text-[#6E685F]">${c.evidenceLink || '-'}</td>
+        </tr>`).join('') || `<tr><td colspan="9" class="py-8 text-center text-[#989085]">ไม่มีเอกสารในเงื่อนไขนี้</td></tr>`;
+    }
+
+    function renderAll() {
+      renderKPIs();
+      updateFormPreview();
+      renderRecentCases();
+      if (state.activeTab === 'dashboard') renderDashboard();
+      if (state.activeTab === 'records') renderRecords();
+      if (state.activeTab === 'partners') renderPartners();
+      if (state.activeTab === 'docs') renderDocs();
+    }
+
+    // Form Actions
+    function fillSample() {
+      const s = QUICK_SAMPLES[sampleIdx % QUICK_SAMPLES.length];
+      sampleIdx++;
+      const n = nextNo();
+      document.getElementById('editId').value = '';
+      document.getElementById('formModeTitle').textContent = 'บันทึกเคสทดลองใหม่';
+      document.getElementById('editingBadge').classList.add('hidden');
+      document.getElementById('f_orderNo').value = `คำสั่งซื้อ-261223-${String(n).padStart(3, '0')}`;
+      document.getElementById('f_incidentDate').value = state.refDate;
+      document.getElementById('f_product').value = s.product;
+      document.getElementById('f_sku').value = s.sku;
+      document.getElementById('f_partner').value = s.partner;
+      document.getElementById('f_category').value = s.category;
+      document.getElementById('f_detail').value = s.detail;
+      document.getElementById('f_qty').value = s.qty;
+      document.getElementById('f_needDoc').value = 'ต้องทำ';
+      document.getElementById('f_docRef').value = `อก-${state.selectedYear}-${String(n).padStart(3, '0')}`;
+      document.getElementById('f_dueDate').value = addDaysISO(state.refDate, 7);
+      document.getElementById('f_sentDate').value = '';
+      document.getElementById('f_docStatus').value = 'ยังไม่จัดทำ';
+      document.getElementById('f_caseStatus').value = 'กำลังดำเนินการ';
+      document.getElementById('f_repeat').value = s.repeat;
+      document.getElementById('f_loss').value = s.loss;
+      document.getElementById('f_claimMoneyStatus').value = 'รอติดตามเงินคืน';
+      document.getElementById('f_recovered').value = 0;
+      document.getElementById('f_evidenceLink').value = `เอกสารตัวอย่าง-${String(n).padStart(3, '0')}`;
+      updateFormPreview();
+      showToast('เติมข้อมูลตัวอย่าง 1 คลิกแล้ว ลองกดบันทึกได้เลยครับ');
+    }
+
+    function clearForm() {
+      document.getElementById('caseForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('f_incidentDate').value = state.refDate;
+      document.getElementById('f_dueDate').value = addDaysISO(state.refDate, 7);
+      document.getElementById('f_docRef').value = `อก-${state.selectedYear}-${String(nextNo()).padStart(3, '0')}`;
+      document.getElementById('formModeTitle').textContent = 'บันทึกเคสทดลองใหม่';
+      document.getElementById('editingBadge').classList.add('hidden');
+      updateFormPreview();
+    }
+
+    window.openCaseModal = function(no) {
+      const c = state.cases.find(x => x.no === no);
+      if (!c) return;
+      state.modalNo = no;
+      document.getElementById('m_code').textContent = `${computeCode(c)} · ${c.orderNo}`;
+      document.getElementById('m_product').textContent = `${c.product} (${c.qty} ชิ้น)`;
+      document.getElementById('modalBody').innerHTML = `
+        <div class="p-4 rounded-xl bg-[#EEF2EF]/60 border-l-4 border-[#4A6656] space-y-1">
+          <div class="font-semibold text-[#2C2A27]">1. ข้อมูลคำสั่งซื้อ สินค้า และปัญหาที่พบ</div>
+          <div>วันที่: ${fmtThaiDate(c.incidentDate)} · ช่องทาง: ${c.channel}</div>
+          <div>คู่ค้า/ขนส่ง: ${c.partner} · หมวดหมู่: ${c.category}</div>
+          <div>รายละเอียด: ${c.detail}</div>
+        </div>
+        <div class="p-4 rounded-xl bg-[#EDF1F5]/70 border-l-4 border-[#4A6075] space-y-1">
+          <div class="font-semibold text-[#2C2A27]">2. ติดตามเอกสารเคลมและการแจ้งเตือน</div>
+          <div>เอกสาร: ${c.docType} (${c.docRef || '-'}) · สถานะ: ${c.docStatus}</div>
+          <div>ครบกำหนด: ${fmtThaiDate(c.dueDate)} · ส่งจริง: ${fmtThaiDate(c.sentDate)} · ${badgeDue(computeDueStatus(c))}</div>
+        </div>
+        <div class="p-4 rounded-xl bg-[#F4EFF2]/70 border-l-4 border-[#7A6374] space-y-1">
+          <div class="font-semibold text-[#2C2A27]">3. การแก้ไขปัญหาและปิดเคส</div>
+          <div>สาเหตุ: ${c.rootCause || '-'}</div>
+          <div>แนวทางแก้ไข: ${c.solution || '-'}</div>
+          <div>ป้องกันเกิดซ้ำ: ${c.prevention || '-'}</div>
+          <div>สถานะเคส: ${c.caseStatus} · เกิดซ้ำ: ${c.repeat} · ผู้รับผิดชอบ: ${c.owner || '-'}</div>
+        </div>
+        <div class="p-4 rounded-xl bg-[#F9F1E8]/70 border-l-4 border-[#9B6E41] space-y-1">
+          <div class="font-semibold text-[#2C2A27]">4. ผลกระทบการเงินและหลักฐาน</div>
+          <div>เสียหาย: <strong>${fmtMoney(c.loss)} บ.</strong> · ได้คืนแล้ว: <strong class="text-[#4A6656]">${fmtMoney(c.recovered)} บ.</strong> · ค้างติดตาม: <strong class="text-[#B5843A]">${fmtMoney(computePending(c))} บ.</strong></div>
+          <div>สถานะเงินเคลม: ${c.claimMoneyStatus} · หลักฐาน: ${c.evidenceLink || '-'}</div>
+        </div>`;
+      document.getElementById('caseModal').classList.remove('hidden');
+    };
+
+    window.startEditCase = function(no) {
+      const c = state.cases.find(x => x.no === no);
+      if (!c) return;
+      document.getElementById('caseModal').classList.add('hidden');
+      document.getElementById('editId').value = c.no;
+      document.getElementById('formModeTitle').textContent = `แก้ไขเคส ${computeCode(c)}`;
+      document.getElementById('editingBadge').classList.remove('hidden');
+      Object.keys(c).forEach(k => {
+        const el = document.getElementById('f_' + k);
+        if (el) el.value = c[k] ?? '';
+      });
+      switchTab('form');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteCase = function(no) {
+      state.cases = state.cases.filter(x => x.no !== no);
+      saveCases();
+      renderAll();
+      pulseKPIs();
+      showToast('ลบเคสออกจากข้อมูลทดลองแล้ว');
+    };
+
+    function exportCSV() {
+      const headers = ['รหัสเคส', 'เลขคำสั่งซื้อ', 'วันที่', 'ช่องทาง', 'สินค้า', 'คู่ค้า/ขนส่ง', 'จำนวน(ชิ้น)', 'เสียหาย(บ.)', 'ได้คืน(บ.)', 'ค้างตาม(บ.)', 'ตรวจกำหนดส่ง', 'สถานะเคส', 'หลักฐาน'];
+      const rows = getYearCases().map(c => [computeCode(c), c.orderNo, c.incidentDate, c.channel, c.product, c.partner, c.qty, c.loss, c.recovered, computePending(c), computeDueStatus(c), c.caseStatus, c.evidenceLink || '']);
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `QualiBox_Demo_${state.selectedYear}.csv`;
+      a.click();
+      showToast('ส่งออกไฟล์ CSV (UTF-8 ภาษาไทย) เรียบร้อยแล้ว');
+    }
+
+    function updateOrderMsg() {
+      const pkg = document.getElementById('order_pkg').value;
+      const shop = document.getElementById('order_shopName').value.trim() || '(ชื่อร้านของคุณ)';
+      const note = document.getElementById('order_note').value.trim();
+      document.getElementById('orderMessagePreview').value = `สวัสดีครับ สนใจสั่งซื้อ QualiBox\n• แพ็กเกจ: ${pkg}\n• ชื่อร้าน: ${shop}${note ? `\n• ปัญหาที่อยากแก้: ${note}` : ''}\nรบกวนแจ้งรายละเอียดการชำระเงินและการส่งมอบไฟล์ด้วยครับ`;
+    }
+
+    function updateWaitlistMsg() {
+      const shop = document.getElementById('wl_shop').value.trim() || '(ชื่อร้านของคุณ)';
+      document.getElementById('wl_msg').value = `สวัสดีครับ ขอลงทะเบียนติดตามข่าวเปิดตัวบริการรายเดือน "QualiBox Cloud + AI Agent"\n• ชื่อร้าน/ผู้ติดต่อ: ${shop}\nหากเปิดให้ทดลองใช้งานกลุ่มแรก รบกวนแจ้งกลับด้วยครับ`;
+    }
+
+    // Boot
+    document.addEventListener('DOMContentLoaded', () => {
+      initDropdowns();
+      state.cases = loadCases();
+      document.getElementById('f_incidentDate').value = state.refDate;
+      document.getElementById('f_dueDate').value = addDaysISO(state.refDate, 7);
+      document.getElementById('f_docRef').value = `อก-${state.selectedYear}-${String(nextNo()).padStart(3, '0')}`;
+
+      // Landing <-> Sandbox
+      document.querySelectorAll('.js-open-sandbox').forEach(b => b.addEventListener('click', () => openSandbox('form')));
+      document.querySelectorAll('.js-open-sandbox-pricing').forEach(b => b.addEventListener('click', () => openSandbox('pricing')));
+      document.getElementById('backToLandingBtn').addEventListener('click', openLanding);
+
+      // Waitlist Modal
+      document.querySelectorAll('.js-open-waitlist').forEach(b => b.addEventListener('click', () => { updateWaitlistMsg(); document.getElementById('waitlistModal').classList.remove('hidden'); }));
+      document.getElementById('closeWaitlistBtn').addEventListener('click', () => document.getElementById('waitlistModal').classList.add('hidden'));
+      document.getElementById('wl_shop').addEventListener('input', updateWaitlistMsg);
+      document.getElementById('copyWaitlistBtn').addEventListener('click', () => {
+        const ta = document.getElementById('wl_msg'); ta.select(); document.execCommand('copy');
+        showToast('คัดลอกข้อความลงทะเบียนรอติดตาม QualiBox Cloud + AI Agent แล้วครับ');
+        document.getElementById('waitlistModal').classList.add('hidden');
+      });
+
+      // Tabs & Header Controls
+      document.querySelectorAll('.qb-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('yearSelect').addEventListener('change', e => { state.selectedYear = Number(e.target.value); renderAll(); });
+      document.getElementById('toggleRefDateBtn').addEventListener('click', () => {
+        state.useToday = !state.useToday;
+        state.refDate = state.useToday ? getTodayISO() : DEFAULT_REF_DATE;
+        renderAll(); pulseKPIs();
+      });
+      document.getElementById('headerFillBtn').addEventListener('click', () => { switchTab('form'); fillSample(); });
+      document.getElementById('resetDataBtn').addEventListener('click', () => {
+        state.cases = JSON.parse(JSON.stringify(SEED_CASES));
+        saveCases(); state.selectedYear = 2569; document.getElementById('yearSelect').value = '2569';
+        renderAll(); pulseKPIs(); showToast('รีเซ็ตข้อมูลกลับเป็นชุดตัวอย่าง 18 เคสแล้ว');
+      });
+      document.getElementById('headerPricingBtn').addEventListener('click', () => switchTab('pricing'));
+
+      // Collapsible Sections 1-4
+      document.querySelectorAll('[data-sec-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => document.getElementById(btn.dataset.secToggle).classList.toggle('hidden'));
+      });
+      document.getElementById('expandAllSecBtn').addEventListener('click', () => ['sec1Body', 'sec2Body', 'sec3Body', 'sec4Body'].forEach(id => document.getElementById(id).classList.remove('hidden')));
+      document.getElementById('collapseSecBtn').addEventListener('click', () => ['sec2Body', 'sec3Body', 'sec4Body'].forEach(id => document.getElementById(id).classList.add('hidden')));
+
+      // Form Submit & Preview
+      document.getElementById('caseForm').addEventListener('input', updateFormPreview);
+      document.getElementById('caseForm').addEventListener('change', updateFormPreview);
+      document.getElementById('fillSampleBtn').addEventListener('click', fillSample);
+      document.getElementById('clearFormBtn').addEventListener('click', clearForm);
+      document.getElementById('caseForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const editNo = document.getElementById('editId').value;
+        const payload = { no: editNo ? Number(editNo) : nextNo(), isNew: !editNo };
+        ['orderNo','channel','incidentDate','product','sku','partner','category','caseType','qty','evidenceStatus','detail','needDoc','docType','docRef','dueDate','sentDate','docStatus','rootCause','solution','prevention','decision','caseStatus','repeat','owner','loss','resolutionType','claimMoneyStatus','recovered','evidenceLink'].forEach(k => {
+          const el = document.getElementById('f_' + k);
+          payload[k] = (k === 'qty' || k === 'loss' || k === 'recovered') ? (Number(el.value) || 0) : el.value.trim();
+        });
+        if (editNo) state.cases = state.cases.map(c => c.no === payload.no ? payload : c);
+        else state.cases.push(payload);
+        saveCases();
+        state.selectedYear = getYearBE(payload);
+        document.getElementById('yearSelect').value = String(state.selectedYear);
+        clearForm(); renderAll(); pulseKPIs();
+        showToast(`บันทึกเคส ${computeCode(payload)} เรียบร้อยแล้ว`, 'ดูผลบนแดชบอร์ด', () => switchTab('dashboard'));
+      });
+
+      // Filters & Modals
+      ['searchInput','filterCaseStatus','filterDueStatus','filterPartner'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderRecords);
+        document.getElementById(id).addEventListener('change', renderRecords);
+      });
+      document.getElementById('filterDocDue').addEventListener('change', renderDocs);
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+      document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('caseModal').classList.add('hidden'));
+      document.getElementById('modalCloseFooterBtn').addEventListener('click', () => document.getElementById('caseModal').classList.add('hidden'));
+      document.getElementById('modalEditBtn').addEventListener('click', () => { if (state.modalNo) window.startEditCase(state.modalNo); });
+
+      // Pricing Order Copy
+      document.querySelectorAll('[data-select-pkg]').forEach(b => b.addEventListener('click', () => {
+        document.getElementById('order_pkg').value = b.dataset.selectPkg; updateOrderMsg();
+        document.getElementById('order_shopName').focus();
+      }));
+      ['order_pkg','order_shopName','order_note'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateOrderMsg);
+        document.getElementById(id).addEventListener('change', updateOrderMsg);
+      });
+      document.getElementById('copyOrderMsgBtn').addEventListener('click', () => {
+        const ta = document.getElementById('orderMessagePreview'); ta.select(); document.execCommand('copy');
+        showToast('คัดลอกข้อความสั่งซื้อสำหรับส่ง LINE OA แล้วครับ');
+      });
+
+      updateOrderMsg();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
