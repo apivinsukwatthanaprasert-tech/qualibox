@@ -1016,32 +1016,125 @@
 
         <!-- Order Message Card (Only Tier 1 & 2) + FAQ -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-7 qb-card p-6">
-            <h3 class="font-editorial text-lg font-semibold text-[#2C2A27]">คัดลอกข้อความสั่งซื้อ (ขั้นที่ 1 หรือ 2)</h3>
-            <p class="text-xs text-[#989085] mb-4">ส่งทาง LINE OA: <a href="https://line.me/R/ti/p/@782ygoul" target="_blank" rel="noopener" class="px-1.5 py-0.5 rounded bg-[#F3EFEA] text-[#4A6656] font-medium underline hover:opacity-80">@782ygoul</a> (กดคัดลอกข้อความด้านล่าง → กดลิงก์เปิดแชต LINE → กดวางและส่ง)</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-              <div>
-                <label class="block text-xs font-medium text-[#6E685F] mb-1">แพ็กเกจ (เปิดจำหน่ายแล้ว)</label>
-                <select id="order_pkg" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm outline-none">
-                  <option value="ขั้นที่ 1: ไฟล์สำเร็จรูป 490 บาท (ราคาเปิดตัว)">ขั้นที่ 1: ไฟล์สำเร็จรูป 490 บาท (ราคาเปิดตัว)</option>
-                  <option value="ขั้นที่ 2: รับปรับแต่งให้เข้าร้าน 1,800 บาท/ครั้ง">ขั้นที่ 2: รับปรับแต่งให้เข้าร้าน 1,800 บาท/ครั้ง</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-[#6E685F] mb-1">ชื่อร้าน (ไม่บังคับ)</label>
-                <input id="order_shopName" type="text" placeholder="เช่น ร้านบ้านคราฟต์" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm outline-none" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-medium text-[#6E685F] mb-1">ปัญหาที่อยากแก้ (ไม่บังคับ)</label>
-                <input id="order_note" type="text" placeholder="เช่น อยากเน้นตามยอดเคลมขนส่งและของแตก" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm outline-none" />
-              </div>
-            </div>
-            <textarea id="orderMessagePreview" rows="4" readonly class="w-full rounded-lg border border-[#E6E0D7] bg-[#F3EFEA] p-3 text-sm text-[#2C2A27] mb-3 focus:outline-none"></textarea>
-            <button id="copyOrderMsgBtn" type="button" class="px-6 py-2.5 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-sm font-semibold cursor-pointer">
-              คัดลอกข้อความส่ง LINE OA
-            </button>
-            <p class="text-[11px] text-[#989085] mt-3">ไม่มีมาโคร ข้อมูลอยู่กับร้าน 100% · ซัพพอร์ตและปรับแก้ไฟล์วันเสาร์–อาทิตย์ (หรือช่วงค่ำตามนัด) · ใช้เฉพาะภายในร้านค้าผู้ซื้อ</p>
-          </div>
+          <!-- กล่องฟอร์มสั่งซื้อส่งตรง (แทนที่บรรทัด 1019–1044) -->
+<div id="qbOrderBox" class="lg:col-span-7 qb-card p-6">
+  <h3 class="font-editorial text-lg font-semibold text-[#2C2A27]">สั่งซื้อ / ขอปรับแต่ง (ขั้นที่ 1 หรือ 2)</h3>
+  <p class="text-xs text-[#989085] mb-4">กรอกข้อมูลแล้วกดส่งจบในหน้านี้ได้ทันที ทางร้านจะติดต่อกลับทาง LINE หรือเบอร์โทรที่ระบุครับ</p>
+
+  <form id="qbOrderForm" novalidate class="space-y-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label for="qbPkg" class="block text-xs font-medium text-[#6E685F] mb-1">แพ็กเกจ (เปิดจำหน่ายแล้ว)</label>
+        <select id="qbPkg" required class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm text-[#2C2A27] outline-none focus:border-[#4A6656]">
+          <option value="ขั้นที่ 1: ไฟล์สำเร็จรูป 490 บาท (ราคาเปิดตัว)">ขั้นที่ 1: ไฟล์สำเร็จรูป 490 บาท (ราคาเปิดตัว)</option>
+          <option value="ขั้นที่ 2: รับปรับแต่งให้เข้าร้าน 1,800 บาท/ครั้ง">ขั้นที่ 2: รับปรับแต่งให้เข้าร้าน 1,800 บาท/ครั้ง</option>
+        </select>
+      </div>
+      <div>
+        <label for="qbContact" class="block text-xs font-medium text-[#6E685F] mb-1">LINE ID หรือเบอร์โทรติดต่อกลับ <span class="text-red-600">*</span></label>
+        <input id="qbContact" type="text" required placeholder="เช่น @myshop หรือ 0812345678" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm text-[#2C2A27] outline-none focus:border-[#4A6656]" />
+      </div>
+      <div>
+        <label for="qbShop" class="block text-xs font-medium text-[#6E685F] mb-1">ชื่อร้าน (ไม่บังคับ)</label>
+        <input id="qbShop" type="text" placeholder="เช่น ร้านบ้านคราฟต์" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm text-[#2C2A27] outline-none focus:border-[#4A6656]" />
+      </div>
+      <div>
+        <label for="qbIssue" class="block text-xs font-medium text-[#6E685F] mb-1">ปัญหาที่อยากแก้ (ไม่บังคับ)</label>
+        <input id="qbIssue" type="text" placeholder="เช่น อยากเน้นตามยอดเคลมขนส่งและของแตก" class="w-full rounded-lg border border-[#E6E0D7] bg-[#FAF8F5] px-3 py-2 text-sm text-[#2C2A27] outline-none focus:border-[#4A6656]" />
+      </div>
+    </div>
+
+    <div class="pt-1 flex flex-wrap items-center gap-3">
+      <button id="qbSubmitBtn" type="submit" class="px-6 py-2.5 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-sm font-semibold cursor-pointer transition disabled:opacity-60 disabled:cursor-not-allowed">
+        ส่งคำสั่งซื้อ
+      </button>
+      <a href="https://line.me/R/ti/p/@782ygoul" target="_blank" rel="noopener" class="text-xs text-[#6E685F] underline hover:text-[#4A6656]">
+        หรือสะดวกแชตตรง @782ygoul
+      </a>
+    </div>
+
+    <div id="qbStatus" class="hidden rounded-lg px-4 py-3 text-sm" role="status" aria-live="polite"></div>
+
+    <!-- ช่องกันสแปม (ซ่อนจากคนทั่วไป) -->
+    <input id="qbWebsite" type="text" name="website" autocomplete="off" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;margin:0;" />
+  </form>
+
+  <p class="text-[11px] text-[#989085] mt-4">ไม่มีมาโคร ข้อมูลอยู่กับร้าน 100% · ซัพพอร์ตและปรับแก้ไฟล์วันเสาร์–อาทิตย์ (หรือช่วงค่ำตามนัด) · ใช้เฉพาะภายในร้านค้าผู้ซื้อ</p>
+</div>
+
+<script>
+(() => {
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzBgv0cfXGKa4kZ5FImiNJPayIjlTnQUFAdZV8TFWeYEZGYf2IBcWhr3tR4ym65_wAd/exec';
+  const form = document.getElementById('qbOrderForm');
+  if (!form) return;
+
+  const btn = document.getElementById('qbSubmitBtn');
+  const statusEl = document.getElementById('qbStatus');
+
+  function showStatus(type, text) {
+    statusEl.textContent = text;
+    statusEl.className = 'rounded-lg px-4 py-3 text-sm ' + (
+      type === 'ok'
+        ? 'bg-[#EDF3EF] text-[#2F4A3B] border border-[#C6D8CC]'
+        : 'bg-[#FDF1F0] text-[#8B2E26] border border-[#F2C9C5]'
+    );
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const pkg = document.getElementById('qbPkg').value.trim();
+    const contact = document.getElementById('qbContact').value.trim();
+    const shop = document.getElementById('qbShop').value.trim();
+    const issue = document.getElementById('qbIssue').value.trim();
+    const website = document.getElementById('qbWebsite').value.trim();
+
+    if (!contact) {
+      showStatus('err', 'กรุณากรอก LINE ID หรือเบอร์โทรติดต่อกลับ เพื่อให้ทางร้านส่งรายละเอียดให้ได้ครับ');
+      document.getElementById('qbContact').focus();
+      return;
+    }
+
+    if (!SCRIPT_URL || SCRIPT_URL.includes('https://script.google.com/macros/s/AKfycbzBgv0cfXGKa4kZ5FImiNJPayIjlTnQUFAdZV8TFWeYEZGYf2IBcWhr3tR4ym65_wAd/exec')) {
+      showStatus('err', 'ยังไม่ได้ใส่ลิงก์ Web App URL ในไฟล์ index.html กรุณาตั้งค่าหรือทักแชต @782ygoul');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'กำลังส่งคำสั่งซื้อ...';
+    statusEl.className = 'hidden';
+
+    try {
+      // ใช้ text/plain เพื่อหลีกเลี่ยง CORS preflight กับ Google Apps Script
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ pkg, contact, shop, issue, website })
+      });
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok || !data || !data.ok) {
+        throw new Error((data && data.error) || 'ไม่สามารถส่งข้อมูลได้ในขณะนี้');
+      }
+
+      showStatus(
+        'ok',
+        'ได้รับคำสั่งซื้อแล้ว รหัส ' + data.orderId + ' — ทางร้านจะติดต่อกลับไปที่ ' + contact + ' โดยเร็วครับ'
+      );
+      form.reset();
+    } catch (err) {
+      showStatus(
+        'err',
+        'ส่งข้อมูลไม่สำเร็จ (' + (err.message || 'ขัดข้องชั่วคราว') + ') กรุณาลองอีกครั้งหรือทักแชต @782ygoul โดยตรงครับ'
+      );
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'ส่งคำสั่งซื้อ';
+    }
+  });
+})();
+</script>
+
 
           <!-- FAQ Accordion (4 Items) -->
           <div class="lg:col-span-5 qb-card p-6 space-y-3">
@@ -1761,21 +1854,21 @@
       document.getElementById('modalCloseFooterBtn').addEventListener('click', () => document.getElementById('caseModal').classList.add('hidden'));
       document.getElementById('modalEditBtn').addEventListener('click', () => { if (state.modalNo) window.startEditCase(state.modalNo); });
 
-      // Pricing Order Copy
+      // Pricing Select Package (เชื่อมปุ่มเลือกแพ็กเกจเข้ากับฟอร์มสั่งซื้อใหม่)
       document.querySelectorAll('[data-select-pkg]').forEach(b => b.addEventListener('click', () => {
-        document.getElementById('order_pkg').value = b.dataset.selectPkg; updateOrderMsg();
-        document.getElementById('order_shopName').focus();
+        const pkgEl = document.getElementById('qbPkg');
+        const contactEl = document.getElementById('qbContact');
+        if (pkgEl && b.dataset.selectPkg) {
+          const val = b.dataset.selectPkg;
+          if (Array.from(pkgEl.options).some(opt => opt.value === val)) {
+            pkgEl.value = val;
+          }
+        }
+        if (contactEl) {
+          contactEl.focus();
+        }
       }));
-      ['order_pkg','order_shopName','order_note'].forEach(id => {
-        document.getElementById(id).addEventListener('input', updateOrderMsg);
-        document.getElementById(id).addEventListener('change', updateOrderMsg);
-      });
-      document.getElementById('copyOrderMsgBtn').addEventListener('click', () => {
-        const ta = document.getElementById('orderMessagePreview'); ta.select(); document.execCommand('copy');
-        showToast('คัดลอกข้อความสั่งซื้อสำหรับส่ง LINE OA แล้วครับ');
-      });
-
-      updateOrderMsg();
+      
       renderAll();
     });
   </script>
