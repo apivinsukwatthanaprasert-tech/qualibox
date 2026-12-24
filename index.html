@@ -1767,22 +1767,22 @@
         mQty[i] += Number(c.qty) || 0;  // บวกจำนวนชิ้น
       });  // ปิดลูป
       const sum = arr => arr.reduce((a, b) => a + b, 0);  // ฟังก์ชันย่อยรวมตัวเลขในอาเรย์
-      document.getElementById('monthlyTableBody').innerHTML = THAI_MONTHS.map((m, i) => `  // สร้างแถวข้อมูลทั้ง 12 เดือนลงตาราง #monthlyTableBody
-        <tr class="hover:bg-[#FAF8F5]">  // แถวเดือนแต่ละแถว
-          <td class="py-2 px-3 font-medium">${m}</td>  // ชื่อเดือน
-          <td class="py-2 px-2 text-right">${mCnt[i] || '-'}</td>  // จำนวนเคส (ถ้าเป็น 0 แสดง -)
-          <td class="py-2 px-2 text-right">${mQty[i] || '-'}</td>  // จำนวนชิ้น
-          <td class="py-2 px-2 text-right font-medium">${mLoss[i] ? fmtMoney(mLoss[i]) : '-'}</td>  // มูลค่าเสียหาย
-          <td class="py-2 px-2 text-right text-[#4A6656] font-medium">${mRec[i] ? fmtMoney(mRec[i]) : '-'}</td>  // ยอดคืนแล้ว
-          <td class="py-2 px-2 text-right text-[#B5843A] font-medium">${mPend[i] ? fmtMoney(mPend[i]) : '-'}</td>  // ยอดค้างตาม
-        </tr>`).join('') + `  // ปิดแถวเดือนและต่อด้วยแถวสรุปรวมทั้งปี
-        <tr class="bg-[#F3EFEA] font-semibold">  // แถวรวมทั้งปีสีลินิน
-          <td class="py-2.5 px-3">รวมทั้งปี</td>  // ป้าย "รวมทั้งปี"
-          <td class="py-2.5 px-2 text-right">${sum(mCnt)}</td>  // รวมเคสทั้งปี
-          <td class="py-2.5 px-2 text-right">${sum(mQty)}</td>  // รวมชิ้นทั้งปี
-          <td class="py-2.5 px-2 text-right">${fmtMoney(sum(mLoss))}</td>  // รวมเสียหายทั้งปี
-          <td class="py-2.5 px-2 text-right text-[#4A6656]">${fmtMoney(sum(mRec))}</td>  // รวมคืนแล้วทั้งปี
-          <td class="py-2.5 px-2 text-right text-[#B5843A]">${fmtMoney(sum(mPend))}</td>  // รวมค้างตามทั้งปี
+      document.getElementById('monthlyTableBody').innerHTML = THAI_MONTHS.map((m, i) => `
+        <tr class="hover:bg-[#FAF8F5]">
+          <td class="py-2 px-3 font-medium">${m}</td>
+          <td class="py-2 px-2 text-right">${mCnt[i] || '-'}</td>
+          <td class="py-2 px-2 text-right">${mQty[i] || '-'}</td>
+          <td class="py-2 px-2 text-right font-medium">${mLoss[i] ? fmtMoney(mLoss[i]) : '-'}</td>
+          <td class="py-2 px-2 text-right text-[#4A6656] font-medium">${mRec[i] ? fmtMoney(mRec[i]) : '-'}</td>
+          <td class="py-2 px-2 text-right text-[#B5843A] font-medium">${mPend[i] ? fmtMoney(mPend[i]) : '-'}</td>
+        </tr>`).join('') + `
+        <tr class="bg-[#F3EFEA] font-semibold">
+          <td class="py-2.5 px-3">รวมทั้งปี</td>
+          <td class="py-2.5 px-2 text-right">${sum(mCnt)}</td>
+          <td class="py-2.5 px-2 text-right">${sum(mQty)}</td>
+          <td class="py-2.5 px-2 text-right">${fmtMoney(sum(mLoss))}</td>
+          <td class="py-2.5 px-2 text-right text-[#4A6656]">${fmtMoney(sum(mRec))}</td>
+          <td class="py-2.5 px-2 text-right text-[#B5843A]">${fmtMoney(sum(mPend))}</td>
         </tr>`;  // ปิดแถวรวม
 
       const catMap = {}, chMap = {};  // เตรียมข้อมูลจัดกลุ่มตามหมวดหมู่ปัญหาและช่องทางขาย
