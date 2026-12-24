@@ -122,6 +122,119 @@
       background-image: radial-gradient(#E6E0D7 0.7px, transparent 0.7px);  /* วาดจุดขนาด 0.7px สี #E6E0D7 */
       background-size: 20px 20px;  /* เว้นระยะจุดทุก 20px ทั้งแนวตั้งและแนวนอน */
     }  /* ปิด .washi-hero-bg */
+    /* เพิ่ม */
+    <!-- ส่วนเครื่องมือใน QualiBox (Coverflow Carousel 3 กล่อง) -->
+    <section id="toolbox" class="py-16 sm:py-20 bg-[#F3EFEA] border-y border-[#E6E0D7] overflow-hidden">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-2xl mb-8 sm:mb-10">
+          <div class="text-xs font-semibold tracking-widest text-[#989085] uppercase mb-2">Inside The Box</div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[#2C2A27]">เครื่องมือใน QualiBox</h2>
+        </div>
+
+        <div id="qbToolboxCarousel" aria-roledescription="carousel" aria-label="รายการเครื่องมือใน QualiBox" class="focus:outline-none" tabindex="0">
+          <div id="qbToolboxStage" class="qb-cf-stage">
+
+            <!-- ปุ่มเลื่อนซ้าย -->
+            <button type="button" id="qbToolboxPrev" class="qb-cf-arrow qb-cf-arrow-prev" aria-label="ดูกล่องก่อนหน้า">
+              <svg class="w-4 h-4 -translate-x-px" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M11 2.5L4.5 8L11 13.5Z"/>
+              </svg>
+            </button>
+
+            <!-- ปุ่มเลื่อนขวา -->
+            <button type="button" id="qbToolboxNext" class="qb-cf-arrow qb-cf-arrow-next" aria-label="ดูกล่องถัดไป">
+              <svg class="w-4 h-4 translate-x-px" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M5 2.5L11.5 8L5 13.5Z"/>
+              </svg>
+            </button>
+
+            <!-- กล่องที่ 01: พร้อมใช้งานแล้ว -->
+            <article class="qb-cf-card is-active qb-card p-6 sm:p-8 flex flex-col justify-between"
+                     data-index="0" role="group" aria-roledescription="slide" aria-label="กล่องที่ 01 จาก 3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span class="text-xs font-semibold text-[#4A6656]">กล่องที่ 01</span>
+                  <span class="px-3 py-1 rounded-full bg-[#EEF2EF] text-[#4A6656] text-xs font-semibold">พร้อมใช้งานแล้ว</span>
+                </div>
+                <h3 class="font-editorial text-xl sm:text-[22px] font-semibold text-[#2C2A27] leading-snug">
+                  ระบบติดตามของเสีย เคลมลูกค้า–ขนส่ง และสารบัญเอกสารรายปี
+                </h3>
+                <p class="text-sm text-[#6E685F] mt-3 leading-[1.8]">
+                  ตารางบันทึกและติดตามเคลมแบบครบวงจร พร้อมแดชบอร์ดสรุปยอดเงินเสียหาย ยอดเคลมค้าง และคะแนนความเสี่ยงคู่ค้า/บริษัทขนส่งอัตโนมัติ
+                </p>
+                <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#E6E0D7] text-xs text-[#6E685F]">
+                  6 ชีตครบชุด · Excel &amp; Google Sheets · ข้อมูลจำลอง 18 เคส
+                </div>
+              </div>
+              <div class="mt-7 pt-5 border-t border-[#E6E0D7]">
+                <button type="button" class="js-open-sandbox w-full sm:w-auto px-6 py-3 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-sm font-semibold transition cursor-pointer">
+                  เข้าทดลองใน Demo Sandbox →
+                </button>
+              </div>
+            </article>
+
+            <!-- กล่องที่ 02: QualiBox Cloud + AI Agent (อนาคต) -->
+            <article class="qb-cf-card is-next p-6 sm:p-8 flex flex-col justify-between bg-[#F5F2EC] border border-dashed border-[#CBBFB0]"
+                     data-index="1" role="group" aria-roledescription="slide" aria-label="กล่องที่ 02 จาก 3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span class="text-xs font-semibold text-[#6E685F]">กล่องที่ 02</span>
+                  <span class="px-3 py-1 rounded-full bg-white border border-[#CBBFB0] text-[#6E685F] text-xs font-medium">ยังไม่เปิดจำหน่าย · เร็วๆ นี้</span>
+                </div>
+                <h3 class="font-editorial text-xl sm:text-[22px] font-semibold text-[#2C2A27] leading-snug">
+                  QualiBox Cloud + AI Agent
+                </h3>
+                <p class="text-sm text-[#6E685F] mt-3 leading-[1.8]">
+                  บริการรายเดือนบนระบบ Cloud ทำงานร่วมกับผู้ช่วย AI Agent เพื่อรับแจ้งเคส วิเคราะห์สาเหตุหลัก (Root Cause) แจ้งเตือนกำหนดส่ง และสรุปรายงานคุณภาพอัตโนมัติ
+                </p>
+                <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-lg bg-white/70 border border-[#E6E0D7] text-xs text-[#989085]">
+                  บริการรายเดือนในอนาคต · อยู่ระหว่างพัฒนา
+                </div>
+              </div>
+              <div class="mt-7 pt-5 border-t border-[#DED7CD]">
+                <a href="#tier3-landing" class="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 rounded-full bg-white hover:bg-[#FAF8F5] text-[#6E685F] border border-[#CBBFB0] text-sm font-medium transition">
+                  ดูรายละเอียดแผนในอนาคต
+                </a>
+              </div>
+            </article>
+
+            <!-- กล่องที่ 03: Supplier Audit (อนาคต) -->
+            <article class="qb-cf-card is-prev p-6 sm:p-8 flex flex-col justify-between bg-[#F5F2EC] border border-dashed border-[#CBBFB0]"
+                     data-index="2" role="group" aria-roledescription="slide" aria-label="กล่องที่ 03 จาก 3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span class="text-xs font-semibold text-[#6E685F]">กล่องที่ 03</span>
+                  <span class="px-3 py-1 rounded-full bg-white border border-[#CBBFB0] text-[#6E685F] text-xs font-medium">ยังไม่เปิดจำหน่าย · เร็วๆ นี้</span>
+                </div>
+                <h3 class="font-editorial text-xl sm:text-[22px] font-semibold text-[#2C2A27] leading-snug">
+                  ชุดเครื่องมือตรวจประเมินซัพพลายเออร์ (Supplier Audit)
+                </h3>
+                <p class="text-sm text-[#6E685F] mt-3 leading-[1.8]">
+                  ชุดแบบฟอร์มคัดเลือก ตรวจประเมินหน้างาน (Audit Checklist) เกณฑ์ให้คะแนนผลงานประจำปี (Supplier Scorecard) และใบขอแก้ไขป้องกันปัญหาเกิดซ้ำ (CAR / 8D Report)
+                </p>
+                <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-lg bg-white/70 border border-[#E6E0D7] text-xs text-[#989085]">
+                  Excel &amp; Word · อยู่ระหว่างพัฒนา
+                </div>
+              </div>
+              <div class="mt-7 pt-5 border-t border-[#DED7CD]">
+                <a href="https://line.me/R/ti/p/@782ygoul" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 rounded-full bg-white hover:bg-[#FAF8F5] text-[#6E685F] border border-[#CBBFB0] text-sm font-medium transition">
+                  รอติดตามข่าวเปิดตัวทาง LINE OA
+                </a>
+              </div>
+            </article>
+
+          </div>
+
+          <!-- จุดบอกตำแหน่ง 3 จุดด้านล่าง -->
+          <div class="flex items-center justify-center gap-2.5 mt-2" role="tablist" aria-label="เลือกกล่องเครื่องมือ">
+            <button type="button" class="qb-cf-dot w-3 h-3 rounded-full border border-[#4A6656] bg-[#4A6656] transition-all duration-300 cursor-pointer" data-slide="0" aria-label="แสดงกล่องที่ 01" aria-current="true"></button>
+            <button type="button" class="qb-cf-dot w-3 h-3 rounded-full border border-[#CBBFB0] bg-[#FAF8F5] hover:border-[#4A6656] transition-all duration-300 cursor-pointer" data-slide="1" aria-label="แสดงกล่องที่ 02" aria-current="false"></button>
+            <button type="button" class="qb-cf-dot w-3 h-3 rounded-full border border-[#CBBFB0] bg-[#FAF8F5] hover:border-[#4A6656] transition-all duration-300 cursor-pointer" data-slide="2" aria-label="แสดงกล่องที่ 03" aria-current="false"></button>
+          </div>
+        </div>
+      </div>
+    </section>
   </style>  <!-- ปิดส่วน CSS style -->
 </head>  <!-- ปิดส่วนหัวเอกสาร (head) -->
 <body class="min-h-screen flex flex-col">  <!-- ส่วนเนื้อหาหลักที่แสดงผลบนหน้าเว็บ (body) -->
@@ -2098,6 +2211,104 @@
 
     goTo(0);
     startAuto();
+  })();
+</script>
+  <script>
+  // ระบบควบคุม Coverflow Carousel ส่วน "เครื่องมือใน QualiBox"
+  (function () {
+    const root = document.getElementById('qbToolboxCarousel');
+    const stage = document.getElementById('qbToolboxStage');
+    const cards = Array.from(document.querySelectorAll('#qbToolboxStage .qb-cf-card'));
+    const prevBtn = document.getElementById('qbToolboxPrev');
+    const nextBtn = document.getElementById('qbToolboxNext');
+    const dots = Array.from(document.querySelectorAll('#qbToolboxCarousel .qb-cf-dot'));
+    if (!root || !stage || cards.length < 3) return;
+
+    const total = cards.length;
+    let current = 0;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let didSwipe = false;
+
+    function update() {
+      cards.forEach((card, i) => {
+        const offset = (i - current + total) % total;
+        const isActive = offset === 0;
+        card.classList.toggle('is-active', isActive);
+        card.classList.toggle('is-next', offset === 1);
+        card.classList.toggle('is-prev', offset === total - 1);
+        card.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+
+        // ปิดการโฟกัสด้วยคีย์บอร์ดสำหรับปุ่ม/ลิงก์ภายในการ์ดที่อยู่ด้านหลัง
+        card.querySelectorAll('a, button').forEach((el) => {
+          if (isActive) el.removeAttribute('tabindex');
+          else el.setAttribute('tabindex', '-1');
+        });
+      });
+
+      dots.forEach((dot, i) => {
+        const active = i === current;
+        dot.classList.toggle('bg-[#4A6656]', active);
+        dot.classList.toggle('border-[#4A6656]', active);
+        dot.classList.toggle('bg-[#FAF8F5]', !active);
+        dot.classList.toggle('border-[#CBBFB0]', !active);
+        dot.setAttribute('aria-current', active ? 'true' : 'false');
+      });
+    }
+
+    function goTo(index) {
+      current = (index + total) % total;
+      update();
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', () => goTo(current - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => goTo(current + 1));
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => goTo(Number(dot.dataset.slide) || 0));
+    });
+
+    // คลิกการ์ดข้างซ้ายหรือขวาเพื่อดึงมาแสดงตรงกลาง
+    cards.forEach((card, i) => {
+      card.addEventListener('click', (e) => {
+        if (i !== current) {
+          e.preventDefault();
+          goTo(i);
+        }
+      });
+    });
+
+    // รองรับปุ่มลูกศรซ้าย/ขวาบนคีย์บอร์ดเมื่อโฟกัสอยู่ที่ Carousel
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') goTo(current - 1);
+      if (e.key === 'ArrowRight') goTo(current + 1);
+    });
+
+    // รองรับการปัดซ้าย/ขวาบนมือถือ และกันไม่ให้เผลอกดปุ่มในการ์ดตอนปัด
+    stage.addEventListener('touchstart', (e) => {
+      didSwipe = false;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        didSwipe = true;
+        goTo(dx < 0 ? current + 1 : current - 1);
+      }
+    }, { passive: true });
+
+    stage.addEventListener('click', (e) => {
+      if (didSwipe) {
+        e.preventDefault();
+        e.stopPropagation();
+        didSwipe = false;
+      }
+    }, true);
+
+    update();
   })();
 </script>
   
