@@ -1841,22 +1841,22 @@
       }).sort((a, b) => b.no - a.no);  // เรียงลำดับจากเลขเคสล่าสุดลงไปเก่าสุด
 
       document.getElementById('recordCountLabel').textContent = list.length;  // อัปเดตตัวเลขจำนวนรายการบนหัวข้อ
-      document.getElementById('recordsTableBody').innerHTML = list.map(c => `  // วาดแถวตารางลง #recordsTableBody
-        <tr class="hover:bg-[#FAF8F5]">  // แถวรายการเคส
-          <td class="py-3 px-3 font-mono font-semibold text-[#2C2A27] whitespace-nowrap">${computeCode(c)}</td>  // เซลล์: รหัสเคส
-          <td class="py-3 px-3 whitespace-nowrap"><div class="font-medium">${fmtThaiDate(c.incidentDate)}</div><div class="text-[11px] text-[#989085]">${c.orderNo}</div></td>  // เซลล์: วันที่ไทยและเลขคำสั่งซื้อ
-          <td class="py-3 px-3 max-w-[220px]"><div class="font-medium truncate">${c.product}</div><div class="text-[11px] text-[#6E685F] truncate">${c.detail}</div></td>  // เซลล์: ชื่อสินค้าและรายละเอียดปัญหา
-          <td class="py-3 px-3 text-[#6E685F] whitespace-nowrap">${c.partner}</td>  // เซลล์: คู่ค้า/ขนส่ง
-          <td class="py-3 px-2 text-center">${c.qty}</td>  // เซลล์: จำนวนชิ้น
-          <td class="py-3 px-2 text-center">${badgeDue(computeDueStatus(c))}</td>  // เซลล์: ป้ายผลตรวจกำหนดส่ง
-          <td class="py-3 px-2 text-right font-semibold">${fmtMoney(c.loss)}</td>  // เซลล์: ยอดเสียหาย
-          <td class="py-3 px-2 text-right text-[#4A6656] font-semibold">${fmtMoney(c.recovered)}</td>  // เซลล์: ยอดเงินคืนแล้ว
-          <td class="py-3 px-3 text-center whitespace-nowrap">  // เซลล์: กลุ่มปุ่มจัดการ
-            <button onclick="openCaseModal(${c.no})" class="px-2.5 py-1 rounded-full bg-[#F3EFEA] text-[#2C2A27] text-[11px] font-medium cursor-pointer">ดู</button>  // ปุ่มเปิดดูรายละเอียด
-            <button onclick="startEditCase(${c.no})" class="px-2.5 py-1 rounded-full bg-[#FBF3E4] text-[#B5843A] text-[11px] font-medium cursor-pointer">แก้</button>  // ปุ่มดึงไปแก้ไขในฟอร์ม
-            <button onclick="deleteCase(${c.no})" class="px-2.5 py-1 rounded-full bg-[#F9EDE9] text-[#B25442] text-[11px] font-medium cursor-pointer">ลบ</button>  // ปุ่มลบเคส
-          </td>  // ปิดเซลล์ปุ่มจัดการ
-        </tr>`).join('') || `<tr><td colspan="9" class="py-8 text-center text-[#989085]">ไม่พบรายการที่ตรงกับเงื่อนไข</td></tr>`;  // ข้อความกรณีกรองแล้วไม่พบข้อมูล
+      document.getElementById('recordsTableBody').innerHTML = list.map(c => `
+        <tr class="hover:bg-[#FAF8F5]">
+          <td class="py-3 px-3 font-mono font-semibold text-[#2C2A27] whitespace-nowrap">${computeCode(c)}</td>
+          <td class="py-3 px-3 whitespace-nowrap"><div class="font-medium">${fmtThaiDate(c.incidentDate)}</div><div class="text-[11px] text-[#989085]">${c.orderNo}</div></td>
+          <td class="py-3 px-3 max-w-[220px]"><div class="font-medium truncate">${c.product}</div><div class="text-[11px] text-[#6E685F] truncate">${c.detail}</div></td>
+          <td class="py-3 px-3 text-[#6E685F] whitespace-nowrap">${c.partner}</td>
+          <td class="py-3 px-2 text-center">${c.qty}</td>
+          <td class="py-3 px-2 text-center">${badgeDue(computeDueStatus(c))}</td>
+          <td class="py-3 px-2 text-right font-semibold">${fmtMoney(c.loss)}</td>
+          <td class="py-3 px-2 text-right text-[#4A6656] font-semibold">${fmtMoney(c.recovered)}</td>
+          <td class="py-3 px-3 text-center whitespace-nowrap">
+            <button onclick="openCaseModal(${c.no})" class="px-2.5 py-1 rounded-full bg-[#F3EFEA] text-[#2C2A27] text-[11px] font-medium cursor-pointer">ดู</button>
+            <button onclick="startEditCase(${c.no})" class="px-2.5 py-1 rounded-full bg-[#FBF3E4] text-[#B5843A] text-[11px] font-medium cursor-pointer">แก้</button>
+            <button onclick="deleteCase(${c.no})" class="px-2.5 py-1 rounded-full bg-[#F9EDE9] text-[#B25442] text-[11px] font-medium cursor-pointer">ลบ</button>
+          </td>
+        </tr>`).join('') || `<tr><td colspan="9" class="py-8 text-center text-[#989085]">ไม่พบรายการที่ตรงกับเงื่อนไข</td></tr>`; // ข้อความกรณีกรองแล้วไม่พบข้อมูล
     }  // ปิด renderRecords
 
     // ฟังก์ชันสรุปผลรายคู่ค้า/ขนส่ง และคำนวณระดับความเสี่ยงในแท็บ 4
@@ -1878,18 +1878,18 @@
         ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F9EDE9] text-[#B25442] border border-[#E6D1CB]">${r}</span>`  // ป้ายสีแดง: ต้องเร่งติดตามด่วน
         : (r === 'เฝ้าระวัง' ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FBF3E4] text-[#B5843A] border border-[#E8D9BC]">${r}</span>` : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF2EF] text-[#4A6656] border border-[#D4DDD7]">${r}</span>`);  // ป้ายสีเหลือง: เฝ้าระวัง / ป้ายสีเขียว: ปกติ
 
-      document.getElementById('partnersTableBody').innerHTML = rows.map(r => `  // วาดแถวตารางคู่ค้าลง #partnersTableBody
-        <tr class="hover:bg-[#FAF8F5]">  // แถวคู่ค้า
-          <td class="py-3 px-3 font-medium whitespace-nowrap">${r.p}</td>  // ชื่อคู่ค้า
-          <td class="py-3 px-2 text-right">${r.cnt}</td>  // จำนวนเคส
-          <td class="py-3 px-2 text-right">${r.qty}</td>  // จำนวนชิ้น
-          <td class="py-3 px-2 text-right font-semibold">${fmtMoney(r.loss)}</td>  // เสียหาย
-          <td class="py-3 px-2 text-right text-[#4A6656]">${fmtMoney(r.rec)}</td>  // คืนแล้ว
-          <td class="py-3 px-2 text-right text-[#B5843A] font-semibold">${fmtMoney(r.pend)}</td>  // ค้างตาม
-          <td class="py-3 px-2 text-center font-semibold ${r.over ? 'text-[#B25442]' : 'text-[#989085]'}">${r.over}</td>  // เกินกำหนด (เน้นสีแดงถ้า > 0)
-          <td class="py-3 px-2 text-center font-semibold ${r.rep ? 'text-[#B5843A]' : 'text-[#989085]'}">${r.rep}</td>  // เกิดซ้ำ (เน้นสีเหลืองถ้า > 0)
-          <td class="py-3 px-3 text-center whitespace-nowrap">${badge(r.risk)}</td>  // ป้ายระดับความเสี่ยง
-        </tr>`).join('');  // ปิดลูป
+      document.getElementById('partnersTableBody').innerHTML = rows.map(r => `
+        <tr class="hover:bg-[#FAF8F5]">
+          <td class="py-3 px-3 font-medium whitespace-nowrap">${r.p}</td>
+          <td class="py-3 px-2 text-right">${r.cnt}</td>
+          <td class="py-3 px-2 text-right">${r.qty}</td>
+          <td class="py-3 px-2 text-right font-semibold">${fmtMoney(r.loss)}</td>
+          <td class="py-3 px-2 text-right text-[#4A6656]">${fmtMoney(r.rec)}</td>
+          <td class="py-3 px-2 text-right text-[#B5843A] font-semibold">${fmtMoney(r.pend)}</td>
+          <td class="py-3 px-2 text-center font-semibold ${r.over ? 'text-[#B25442]' : 'text-[#989085]'}">${r.over}</td>
+          <td class="py-3 px-2 text-center font-semibold ${r.rep ? 'text-[#B5843A]' : 'text-[#989085]'}">${r.rep}</td>
+          <td class="py-3 px-3 text-center whitespace-nowrap">${badge(r.risk)}</td>
+        </tr>`).join(''); // ปิดลูป
 
       if (typeof Chart === 'undefined') {  // ถ้าไม่พบ Chart.js ให้วาดกราฟแท่งสำรองแทน
         renderFallbackBars('partnerChartWrap', rows.map(r => r.p), rows.map(r => r.loss), '#B25442', 'บ.');  // กราฟแท่งสำรองคู่ค้า
@@ -1921,18 +1921,18 @@
       document.getElementById('docKpiLate').textContent = docs.filter(c => computeDueStatus(c) === 'ส่งล่าช้า').length;  // อัปเดตยอดเอกสารส่งล่าช้า
 
       const filtered = docs.filter(c => !f || computeDueStatus(c) === f);  // กรองรายการตามสถานะที่เลือกในดรอปดาวน์
-      document.getElementById('docsTableBody').innerHTML = filtered.map(c => `  // วาดแถวตารางลง #docsTableBody
-        <tr class="hover:bg-[#FAF8F5]">  // แถวเอกสาร
-          <td class="py-3 px-3 font-mono font-semibold">${computeCode(c)}</td>  // รหัสเคส
-          <td class="py-3 px-3">${c.docRef || '-'}</td>  // เลขที่เอกสารอ้างอิง
-          <td class="py-3 px-3">${c.docType}</td>  // ประเภทเอกสาร
-          <td class="py-3 px-3 text-[#6E685F]">${c.partner}</td>  // คู่ค้า/ขนส่ง
-          <td class="py-3 px-3 whitespace-nowrap">${fmtThaiDate(c.dueDate)}</td>  // วันครบกำหนด
-          <td class="py-3 px-3 whitespace-nowrap">${fmtThaiDate(c.sentDate)}</td>  // วันส่งจริง
-          <td class="py-3 px-2 text-center">${computeAging(c)} วัน</td>  // จำนวนวันดำเนินการ
-          <td class="py-3 px-2 text-center">${badgeDue(computeDueStatus(c))}</td>  // ป้ายผลตรวจกำหนดส่ง
-          <td class="py-3 px-3 text-[#6E685F]">${c.evidenceLink || '-'}</td>  // ลิงก์/ชื่อไฟล์หลักฐาน
-        </tr>`).join('') || `<tr><td colspan="9" class="py-8 text-center text-[#989085]">ไม่มีเอกสารในเงื่อนไขนี้</td></tr>`;  // ข้อความเมื่อไม่มีเอกสารตรงเงื่อนไข
+      document.getElementById('docsTableBody').innerHTML = filtered.map(c => `
+        <tr class="hover:bg-[#FAF8F5]">
+          <td class="py-3 px-3 font-mono font-semibold">${computeCode(c)}</td>
+          <td class="py-3 px-3">${c.docRef || '-'}</td>
+          <td class="py-3 px-3">${c.docType}</td>
+          <td class="py-3 px-3 text-[#6E685F]">${c.partner}</td>
+          <td class="py-3 px-3 whitespace-nowrap">${fmtThaiDate(c.dueDate)}</td>
+          <td class="py-3 px-3 whitespace-nowrap">${fmtThaiDate(c.sentDate)}</td>
+          <td class="py-3 px-2 text-center">${computeAging(c)} วัน</td>
+          <td class="py-3 px-2 text-center">${badgeDue(computeDueStatus(c))}</td>
+          <td class="py-3 px-3 text-[#6E685F]">${c.evidenceLink || '-'}</td>
+        </tr>`).join('') || `<tr><td colspan="9" class="py-8 text-center text-[#989085]">ไม่มีเอกสารในเงื่อนไขนี้</td></tr>`; // ข้อความเมื่อไม่มีเอกสารตรงเงื่อนไข
     }  // ปิด renderDocs
 
     // ฟังก์ชันสั่งรีเฟรชหน้าจอที่จำเป็นทั้งหมดพร้อมกัน
