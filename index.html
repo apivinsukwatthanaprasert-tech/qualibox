@@ -122,119 +122,120 @@
       background-image: radial-gradient(#E6E0D7 0.7px, transparent 0.7px);  /* วาดจุดขนาด 0.7px สี #E6E0D7 */
       background-size: 20px 20px;  /* เว้นระยะจุดทุก 20px ทั้งแนวตั้งและแนวนอน */
     }  /* ปิด .washi-hero-bg */
-    /* เพิ่ม */
-    <!-- ส่วนเครื่องมือใน QualiBox (Coverflow Carousel 3 กล่อง) -->
-    <section id="toolbox" class="py-16 sm:py-20 bg-[#F3EFEA] border-y border-[#E6E0D7] overflow-hidden">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="max-w-2xl mb-8 sm:mb-10">
-          <div class="text-xs font-semibold tracking-widest text-[#989085] uppercase mb-2">Inside The Box</div>
-          <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[#2C2A27]">เครื่องมือใน QualiBox</h2>
-        </div>
+    /* เพิ่ม CSS สำหรับ Coverflow Carousel (วางก่อน </style>) */
+    /* Coverflow Carousel สำหรับส่วน "เครื่องมือใน QualiBox" */
+    .qb-cf-stage {
+      --cf-w: calc(100% - 48px);
+      --cf-shift: 10%;
+      --cf-scale: 0.90;
+      position: relative;
+      display: grid;
+      align-items: stretch;
+      justify-items: center;
+      padding: 16px 0 24px;
+    }
+    @media (min-width: 640px) {
+      .qb-cf-stage {
+        --cf-w: min(440px, 68%);
+        --cf-shift: 24%;
+        --cf-scale: 0.86;
+      }
+    }
+    @media (min-width: 768px) {
+      .qb-cf-stage {
+        --cf-w: min(480px, 58%);
+        --cf-shift: 42%;
+        --cf-scale: 0.84;
+      }
+    }
+    @media (min-width: 1024px) {
+      .qb-cf-stage {
+        --cf-w: min(560px, 55%);
+        --cf-shift: 46%;
+        --cf-scale: 0.84;
+      }
+    }
 
-        <div id="qbToolboxCarousel" aria-roledescription="carousel" aria-label="รายการเครื่องมือใน QualiBox" class="focus:outline-none" tabindex="0">
-          <div id="qbToolboxStage" class="qb-cf-stage">
+    .qb-cf-card {
+      grid-area: 1 / 1;
+      width: var(--cf-w);
+      max-width: 100%;
+      border-radius: 16px;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.4s ease,
+                  border-color 0.4s ease;
+      will-change: transform;
+    }
+    .qb-cf-card.is-active {
+      transform: translateX(0) scale(1);
+      z-index: 30;
+      box-shadow: 0 20px 44px -18px rgba(44, 42, 39, 0.16), 0 4px 12px rgba(44, 42, 39, 0.06);
+      cursor: default;
+    }
+    .qb-cf-card.is-prev {
+      transform: translateX(calc(-1 * var(--cf-shift))) scale(var(--cf-scale));
+      z-index: 10;
+      cursor: pointer;
+    }
+    .qb-cf-card.is-next {
+      transform: translateX(var(--cf-shift)) scale(var(--cf-scale));
+      z-index: 10;
+      cursor: pointer;
+    }
+    .qb-cf-card > * {
+      transition: opacity 0.35s ease;
+    }
+    .qb-cf-card:not(.is-active) > * {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+    .qb-cf-card.is-prev:hover > *,
+    .qb-cf-card.is-next:hover > * {
+      opacity: 0.68;
+    }
 
-            <!-- ปุ่มเลื่อนซ้าย -->
-            <button type="button" id="qbToolboxPrev" class="qb-cf-arrow qb-cf-arrow-prev" aria-label="ดูกล่องก่อนหน้า">
-              <svg class="w-4 h-4 -translate-x-px" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path d="M11 2.5L4.5 8L11 13.5Z"/>
-              </svg>
-            </button>
-
-            <!-- ปุ่มเลื่อนขวา -->
-            <button type="button" id="qbToolboxNext" class="qb-cf-arrow qb-cf-arrow-next" aria-label="ดูกล่องถัดไป">
-              <svg class="w-4 h-4 translate-x-px" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path d="M5 2.5L11.5 8L5 13.5Z"/>
-              </svg>
-            </button>
-
-            <!-- กล่องที่ 01: พร้อมใช้งานแล้ว -->
-            <article class="qb-cf-card is-active qb-card p-6 sm:p-8 flex flex-col justify-between"
-                     data-index="0" role="group" aria-roledescription="slide" aria-label="กล่องที่ 01 จาก 3">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-4">
-                  <span class="text-xs font-semibold text-[#4A6656]">กล่องที่ 01</span>
-                  <span class="px-3 py-1 rounded-full bg-[#EEF2EF] text-[#4A6656] text-xs font-semibold">พร้อมใช้งานแล้ว</span>
-                </div>
-                <h3 class="font-editorial text-xl sm:text-[22px] font-semibold text-[#2C2A27] leading-snug">
-                  ระบบติดตามของเสีย เคลมลูกค้า–ขนส่ง และสารบัญเอกสารรายปี
-                </h3>
-                <p class="text-sm text-[#6E685F] mt-3 leading-[1.8]">
-                  ตารางบันทึกและติดตามเคลมแบบครบวงจร พร้อมแดชบอร์ดสรุปยอดเงินเสียหาย ยอดเคลมค้าง และคะแนนความเสี่ยงคู่ค้า/บริษัทขนส่งอัตโนมัติ
-                </p>
-                <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#E6E0D7] text-xs text-[#6E685F]">
-                  6 ชีตครบชุด · Excel &amp; Google Sheets · ข้อมูลจำลอง 18 เคส
-                </div>
-              </div>
-              <div class="mt-7 pt-5 border-t border-[#E6E0D7]">
-                <button type="button" class="js-open-sandbox w-full sm:w-auto px-6 py-3 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-sm font-semibold transition cursor-pointer">
-                  เข้าทดลองใน Demo Sandbox →
-                </button>
-              </div>
-            </article>
-
-            <!-- กล่องที่ 02: QualiBox Cloud + AI Agent (อนาคต) -->
-            <article class="qb-cf-card is-next p-6 sm:p-8 flex flex-col justify-between bg-[#F5F2EC] border border-dashed border-[#CBBFB0]"
-                     data-index="1" role="group" aria-roledescription="slide" aria-label="กล่องที่ 02 จาก 3">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-4">
-                  <span class="text-xs font-semibold text-[#6E685F]">กล่องที่ 02</span>
-                  <span class="px-3 py-1 rounded-full bg-white border border-[#CBBFB0] text-[#6E685F] text-xs font-medium">ยังไม่เปิดจำหน่าย · เร็วๆ นี้</span>
-                </div>
-                <h3 class="font-editorial text-xl sm:text-[22px] font-semibold text-[#2C2A27] leading-snug">
-                  QualiBox Cloud + AI Agent
-                </h3>
-                <p class="text-sm text-[#6E685F] mt-3 leading-[1.8]">
-                  บริการรายเดือนบนระบบ Cloud ทำงานร่วมกับผู้ช่วย AI Agent เพื่อรับแจ้งเคส วิเคราะห์สาเหตุหลัก (Root Cause) แจ้งเตือนกำหนดส่ง และสรุปรายงานคุณภาพอัตโนมัติ
-                </p>
-                <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-lg bg-white/70 border border-[#E6E0D7] text-xs text-[#989085]">
-                  บริการรายเดือนในอนาคต · อยู่ระหว่างพัฒนา
-                </div>
-              </div>
-              <div class="mt-7 pt-5 border-t border-[#DED7CD]">
-                <a href="#tier3-landing" class="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 rounded-full bg-white hover:bg-[#FAF8F5] text-[#6E685F] border border-[#CBBFB0] text-sm font-medium transition">
-                  ดูรายละเอียดแผนในอนาคต
-                </a>
-              </div>
-            </article>
-
-            <!-- กล่องที่ 03: Supplier Audit (อนาคต) -->
-            <article class="qb-cf-card is-prev p-6 sm:p-8 flex flex-col justify-between bg-[#F5F2EC] border border-dashed border-[#CBBFB0]"
-                     data-index="2" role="group" aria-roledescription="slide" aria-label="กล่องที่ 03 จาก 3">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-4">
-                  <span class="text-xs font-semibold text-[#6E685F]">กล่องที่ 03</span>
-                  <span class="px-3 py-1 rounded-full bg-white border border-[#CBBFB0] text-[#6E685F] text-xs font-medium">ยังไม่เปิดจำหน่าย · เร็วๆ นี้</span>
-                </div>
-                <h3 class="font-editorial text-xl sm:text-[22px] font-semibold text-[#2C2A27] leading-snug">
-                  ชุดเครื่องมือตรวจประเมินซัพพลายเออร์ (Supplier Audit)
-                </h3>
-                <p class="text-sm text-[#6E685F] mt-3 leading-[1.8]">
-                  ชุดแบบฟอร์มคัดเลือก ตรวจประเมินหน้างาน (Audit Checklist) เกณฑ์ให้คะแนนผลงานประจำปี (Supplier Scorecard) และใบขอแก้ไขป้องกันปัญหาเกิดซ้ำ (CAR / 8D Report)
-                </p>
-                <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-lg bg-white/70 border border-[#E6E0D7] text-xs text-[#989085]">
-                  Excel &amp; Word · อยู่ระหว่างพัฒนา
-                </div>
-              </div>
-              <div class="mt-7 pt-5 border-t border-[#DED7CD]">
-                <a href="https://line.me/R/ti/p/@782ygoul" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 rounded-full bg-white hover:bg-[#FAF8F5] text-[#6E685F] border border-[#CBBFB0] text-sm font-medium transition">
-                  รอติดตามข่าวเปิดตัวทาง LINE OA
-                </a>
-              </div>
-            </article>
-
-          </div>
-
-          <!-- จุดบอกตำแหน่ง 3 จุดด้านล่าง -->
-          <div class="flex items-center justify-center gap-2.5 mt-2" role="tablist" aria-label="เลือกกล่องเครื่องมือ">
-            <button type="button" class="qb-cf-dot w-3 h-3 rounded-full border border-[#4A6656] bg-[#4A6656] transition-all duration-300 cursor-pointer" data-slide="0" aria-label="แสดงกล่องที่ 01" aria-current="true"></button>
-            <button type="button" class="qb-cf-dot w-3 h-3 rounded-full border border-[#CBBFB0] bg-[#FAF8F5] hover:border-[#4A6656] transition-all duration-300 cursor-pointer" data-slide="1" aria-label="แสดงกล่องที่ 02" aria-current="false"></button>
-            <button type="button" class="qb-cf-dot w-3 h-3 rounded-full border border-[#CBBFB0] bg-[#FAF8F5] hover:border-[#4A6656] transition-all duration-300 cursor-pointer" data-slide="2" aria-label="แสดงกล่องที่ 03" aria-current="false"></button>
-          </div>
-        </div>
-      </div>
-    </section>
+    /* ปุ่มลูกศรซ้าย–ขวา ขนาบขอบการ์ดกลาง */
+    .qb-cf-arrow {
+      position: absolute;
+      top: calc(50% - 4px);
+      z-index: 40;
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background: #FAF8F5;
+      border: 1px solid #CBBFB0;
+      color: #4A6656;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px -4px rgba(44, 42, 39, 0.18);
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .qb-cf-arrow:hover {
+      background: #FFFFFF;
+      border-color: #4A6656;
+    }
+    .qb-cf-arrow-prev {
+      left: calc(50% - var(--cf-w) / 2);
+      transform: translate(-50%, -50%);
+    }
+    .qb-cf-arrow-next {
+      right: calc(50% - var(--cf-w) / 2);
+      transform: translate(50%, -50%);
+    }
+    @media (min-width: 640px) {
+      .qb-cf-arrow {
+        width: 40px;
+        height: 40px;
+      }
+      .qb-cf-arrow-prev {
+        transform: translate(-118%, -50%);
+      }
+      .qb-cf-arrow-next {
+        transform: translate(118%, -50%);
+      }
+    }
   </style>  <!-- ปิดส่วน CSS style -->
 </head>  <!-- ปิดส่วนหัวเอกสาร (head) -->
 <body class="min-h-screen flex flex-col">  <!-- ส่วนเนื้อหาหลักที่แสดงผลบนหน้าเว็บ (body) -->
@@ -468,65 +469,119 @@
       </div>  <!-- ปิดคอนเทนเนอร์ about -->
     </section>  <!-- ปิดส่วน about -->
 
-    <!-- ส่วนที่ 2: เครื่องมือที่อยู่ในกล่อง QualiBox (กล่องที่ 01 และ 02) -->
-    <section id="toolbox" class="py-16 sm:py-20 bg-[#F3EFEA] border-y border-[#E6E0D7]">  <!-- section id="toolbox" พื้นหลังสีลินินมีเส้นขอบบน-ล่าง -->
-      <div class="max-w-6xl mx-auto px-4 sm:px-6">  <!-- คอนเทนเนอร์กลางความกว้าง 6xl -->
-        <div class="max-w-2xl mb-12">  <!-- ส่วนหัวข้อของ section -->
-          <div class="text-xs font-semibold tracking-widest text-[#989085] uppercase mb-2">Inside The Box</div>  <!-- ป้ายภาษาอังกฤษ Inside The Box -->
-          <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[#2C2A27]">เครื่องมือใน QualiBox</h2>  <!-- หัวข้อหลัก H2 -->
-        </div>  <!-- ปิดส่วนหัวข้อ -->
+    <!-- ส่วนเครื่องมือใน QualiBox (Coverflow Carousel 3 กล่อง) -->
+    <section id="toolbox" class="py-16 sm:py-20 bg-[#F3EFEA] border-y border-[#E6E0D7] overflow-hidden">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-2xl mb-8 sm:mb-10">
+          <div class="text-xs font-semibold tracking-widest text-[#989085] uppercase mb-2">Inside The Box</div>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[#2C2A27]">เครื่องมือใน QualiBox</h2>
+        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">  <!-- กริด 2 คอลัมน์เปรียบเทียบเครื่องมือ -->
-          <!-- การ์ดกล่องที่ 01: เปิดใช้งานและพร้อมขายแล้ว -->
-          <div class="qb-card p-7 flex flex-col justify-between">  <!-- การ์ดกล่องที่ 01 -->
-            <div>  <!-- กล่องเนื้อหาด้านบน -->
-              <div class="flex items-center justify-between gap-2 mb-4">  <!-- แถวป้ายชื่อกล่องและสถานะ -->
-                <span class="text-xs font-semibold text-[#4A6656]">กล่องที่ 01</span>  <!-- ป้าย "กล่องที่ 01" -->
-                <span class="px-3 py-1 rounded-full bg-[#EEF2EF] text-[#4A6656] text-xs font-semibold">พร้อมใช้งานแล้ว</span>  <!-- ป้ายสถานะสีเขียว "พร้อมใช้งานแล้ว" -->
-              </div>  <!-- ปิดแถวป้าย -->
-              <h3 class="font-editorial text-xl font-semibold text-[#2C2A27] leading-snug">  <!-- ชื่อเครื่องมือกล่องที่ 01 -->
-                ระบบติดตามของเสีย เคลมลูกค้า–ขนส่ง และสารบัญเอกสารรายปี  <!-- ข้อความชื่อระบบติดตามของเสีย -->
-              </h3>  <!-- ปิดหัวข้อ H3 -->
-              <p class="text-sm text-[#6E685F] mt-3 leading-[1.8]">  <!-- ย่อหน้าคำอธิบายกล่อง 01 -->
-                ตารางบันทึกและติดตามเคลมแบบครบวงจร พร้อมแดชบอร์ดสรุปยอดเงินเสียหาย ยอดเคลมค้าง และคะแนนความเสี่ยงคู่ค้า/บริษัทขนส่งอัตโนมัติ  <!-- เนื้อหารายละเอียดความสามารถ -->
-              </p>  <!-- ปิดย่อหน้า -->
-              <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#E6E0D7] text-xs text-[#6E685F]">  <!-- แท็กสรุปสเปกไฟล์ -->
-                6 ชีตครบชุด · Excel &amp; Google Sheets · ข้อมูลจำลอง 18 เคส  <!-- ข้อความสเปก: 6 ชีต Excel & Google Sheets -->
-              </div>  <!-- ปิดแท็กสเปก -->
-            </div>  <!-- ปิดกล่องเนื้อหาด้านบน -->
-            <div class="mt-7 pt-5 border-t border-[#E6E0D7]">  <!-- กล่องปุ่มด้านล่างพร้อมเส้นคั่น -->
-              <button type="button" class="js-open-sandbox w-full sm:w-auto px-6 py-3 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-sm font-semibold transition cursor-pointer">  <!-- ปุ่มกดเข้าทดลอง Sandbox -->
-                เข้าทดลองใน Demo Sandbox →  <!-- ข้อความบนปุ่ม -->
-              </button>  <!-- ปิดปุ่ม -->
-            </div>  <!-- ปิดกล่องปุ่ม -->
-          </div>  <!-- ปิดการ์ดกล่องที่ 01 -->
+        <div id="qbToolboxCarousel" aria-roledescription="carousel" aria-label="รายการเครื่องมือใน QualiBox" class="focus:outline-none" tabindex="0">
+          <div id="qbToolboxStage" class="qb-cf-stage">
 
-          <!-- การ์ดกล่องที่ 02: บริการ Cloud + AI Agent ในอนาคต (ขอบเส้นประ) -->
-          <div class="rounded-2xl p-7 flex flex-col justify-between bg-[#F5F2EC] border border-dashed border-[#CBBFB0]">  <!-- การ์ดกล่องที่ 02 แบบเส้นขอบประแสดงว่าเป็นแผนอนาคต -->
-            <div>  <!-- กล่องเนื้อหาด้านบน -->
-              <div class="flex items-center justify-between gap-2 mb-4">  <!-- แถวป้ายชื่อกล่องและสถานะ -->
-                <span class="text-xs font-semibold text-[#6E685F]">กล่องที่ 02</span>  <!-- ป้าย "กล่องที่ 02" -->
-                <span class="px-3 py-1 rounded-full bg-white border border-[#CBBFB0] text-[#6E685F] text-xs font-medium">ยังไม่เปิดจำหน่าย · เร็วๆ นี้</span>  <!-- ป้ายสถานะ "ยังไม่เปิดจำหน่าย · เร็วๆ นี้" -->
-              </div>  <!-- ปิดแถวป้าย -->
-              <h3 class="font-editorial text-xl font-semibold text-[#2C2A27] leading-snug">  <!-- ชื่อเครื่องมือกล่องที่ 02 -->
-                QualiBox Cloud + AI Agent  <!-- ข้อความชื่อ QualiBox Cloud + AI Agent -->
-              </h3>  <!-- ปิดหัวข้อ H3 -->
-              <p class="text-sm text-[#6E685F] mt-3 leading-[1.8]">  <!-- ย่อหน้าคำอธิบายกล่อง 02 -->
-                บริการรายเดือนบนระบบ Cloud ทำงานร่วมกับผู้ช่วย AI Agent เพื่อรับแจ้งเคส วิเคราะห์สาเหตุหลัก (Root Cause) แจ้งเตือนกำหนดส่ง และสรุปรายงานคุณภาพอัตโนมัติ  <!-- เนื้อหาอธิบายฟีเจอร์ Cloud + AI Agent ในอนาคต -->
-              </p>  <!-- ปิดย่อหน้า -->
-              <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-lg bg-white/70 border border-[#E6E0D7] text-xs text-[#989085]">  <!-- แท็กสถานะการพัฒนา -->
-                บริการรายเดือนในอนาคต · อยู่ระหว่างพัฒนา  <!-- ข้อความบอกว่าอยู่ระหว่างพัฒนา -->
-              </div>  <!-- ปิดแท็กสถานะ -->
-            </div>  <!-- ปิดกล่องเนื้อหาด้านบน -->
-            <div class="mt-7 pt-5 border-t border-[#DED7CD]">  <!-- กล่องลิงก์ด้านล่าง -->
-              <a href="#tier3-landing" class="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 rounded-full bg-white hover:bg-[#FAF8F5] text-[#6E685F] border border-[#CBBFB0] text-sm font-medium transition">  <!-- ลิงก์เลื่อนไปยังการ์ดขั้นที่ 3 (#tier3-landing) -->
-                ดูรายละเอียดแผนในอนาคต  <!-- ข้อความลิงก์ -->
-              </a>  <!-- ปิดลิงก์ -->
-            </div>  <!-- ปิดกล่องลิงก์ -->
-          </div>  <!-- ปิดการ์ดกล่องที่ 02 -->
-        </div>  <!-- ปิดกริด 2 คอลัมน์ -->
-      </div>  <!-- ปิดคอนเทนเนอร์ toolbox -->
-    </section>  <!-- ปิดส่วน toolbox -->
+            <!-- ปุ่มเลื่อนซ้าย -->
+            <button type="button" id="qbToolboxPrev" class="qb-cf-arrow qb-cf-arrow-prev" aria-label="ดูกล่องก่อนหน้า">
+              <svg class="w-4 h-4 -translate-x-px" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M11 2.5L4.5 8L11 13.5Z"/>
+              </svg>
+            </button>
+
+            <!-- ปุ่มเลื่อนขวา -->
+            <button type="button" id="qbToolboxNext" class="qb-cf-arrow qb-cf-arrow-next" aria-label="ดูกล่องถัดไป">
+              <svg class="w-4 h-4 translate-x-px" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M5 2.5L11.5 8L5 13.5Z"/>
+              </svg>
+            </button>
+
+            <!-- กล่องที่ 01: พร้อมใช้งานแล้ว -->
+            <article class="qb-cf-card is-active qb-card p-6 sm:p-8 flex flex-col justify-between"
+                     data-index="0" role="group" aria-roledescription="slide" aria-label="กล่องที่ 01 จาก 3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span class="text-xs font-semibold text-[#4A6656]">กล่องที่ 01</span>
+                  <span class="px-3 py-1 rounded-full bg-[#EEF2EF] text-[#4A6656] text-xs font-semibold">พร้อมใช้งานแล้ว</span>
+                </div>
+                <h3 class="font-editorial text-xl sm:text-[22px] font-semibold text-[#2C2A27] leading-snug">
+                  ระบบติดตามของเสีย เคลมลูกค้า–ขนส่ง และสารบัญเอกสารรายปี
+                </h3>
+                <p class="text-sm text-[#6E685F] mt-3 leading-[1.8]">
+                  ตารางบันทึกและติดตามเคลมแบบครบวงจร พร้อมแดชบอร์ดสรุปยอดเงินเสียหาย ยอดเคลมค้าง และคะแนนความเสี่ยงคู่ค้า/บริษัทขนส่งอัตโนมัติ
+                </p>
+                <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#E6E0D7] text-xs text-[#6E685F]">
+                  6 ชีตครบชุด · Excel &amp; Google Sheets · ข้อมูลจำลอง 18 เคส
+                </div>
+              </div>
+              <div class="mt-7 pt-5 border-t border-[#E6E0D7]">
+                <button type="button" class="js-open-sandbox w-full sm:w-auto px-6 py-3 rounded-full bg-[#4A6656] hover:bg-[#3B5245] text-white text-sm font-semibold transition cursor-pointer">
+                  เข้าทดลองใน Demo Sandbox →
+                </button>
+              </div>
+            </article>
+
+            <!-- กล่องที่ 02: QualiBox Cloud + AI Agent (อนาคต) -->
+            <article class="qb-cf-card is-next p-6 sm:p-8 flex flex-col justify-between bg-[#F5F2EC] border border-dashed border-[#CBBFB0]"
+                     data-index="1" role="group" aria-roledescription="slide" aria-label="กล่องที่ 02 จาก 3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span class="text-xs font-semibold text-[#6E685F]">กล่องที่ 02</span>
+                  <span class="px-3 py-1 rounded-full bg-white border border-[#CBBFB0] text-[#6E685F] text-xs font-medium">ยังไม่เปิดจำหน่าย · เร็วๆ นี้</span>
+                </div>
+                <h3 class="font-editorial text-xl sm:text-[22px] font-semibold text-[#2C2A27] leading-snug">
+                  QualiBox Cloud + AI Agent
+                </h3>
+                <p class="text-sm text-[#6E685F] mt-3 leading-[1.8]">
+                  บริการรายเดือนบนระบบ Cloud ทำงานร่วมกับผู้ช่วย AI Agent เพื่อรับแจ้งเคส วิเคราะห์สาเหตุหลัก (Root Cause) แจ้งเตือนกำหนดส่ง และสรุปรายงานคุณภาพอัตโนมัติ
+                </p>
+                <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-lg bg-white/70 border border-[#E6E0D7] text-xs text-[#989085]">
+                  บริการรายเดือนในอนาคต · อยู่ระหว่างพัฒนา
+                </div>
+              </div>
+              <div class="mt-7 pt-5 border-t border-[#DED7CD]">
+                <a href="#tier3-landing" class="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 rounded-full bg-white hover:bg-[#FAF8F5] text-[#6E685F] border border-[#CBBFB0] text-sm font-medium transition">
+                  ดูรายละเอียดแผนในอนาคต
+                </a>
+              </div>
+            </article>
+
+            <!-- กล่องที่ 03: Supplier Audit (อนาคต) -->
+            <article class="qb-cf-card is-prev p-6 sm:p-8 flex flex-col justify-between bg-[#F5F2EC] border border-dashed border-[#CBBFB0]"
+                     data-index="2" role="group" aria-roledescription="slide" aria-label="กล่องที่ 03 จาก 3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span class="text-xs font-semibold text-[#6E685F]">กล่องที่ 03</span>
+                  <span class="px-3 py-1 rounded-full bg-white border border-[#CBBFB0] text-[#6E685F] text-xs font-medium">ยังไม่เปิดจำหน่าย · เร็วๆ นี้</span>
+                </div>
+                <h3 class="font-editorial text-xl sm:text-[22px] font-semibold text-[#2C2A27] leading-snug">
+                  ชุดเครื่องมือตรวจประเมินซัพพลายเออร์ (Supplier Audit)
+                </h3>
+                <p class="text-sm text-[#6E685F] mt-3 leading-[1.8]">
+                  ชุดแบบฟอร์มคัดเลือก ตรวจประเมินหน้างาน (Audit Checklist) เกณฑ์ให้คะแนนผลงานประจำปี (Supplier Scorecard) และใบขอแก้ไขป้องกันปัญหาเกิดซ้ำ (CAR / 8D Report)
+                </p>
+                <div class="mt-4 inline-flex items-center px-3 py-1.5 rounded-lg bg-white/70 border border-[#E6E0D7] text-xs text-[#989085]">
+                  Excel &amp; Word · อยู่ระหว่างพัฒนา
+                </div>
+              </div>
+              <div class="mt-7 pt-5 border-t border-[#DED7CD]">
+                <a href="https://line.me/R/ti/p/@782ygoul" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3 rounded-full bg-white hover:bg-[#FAF8F5] text-[#6E685F] border border-[#CBBFB0] text-sm font-medium transition">
+                  รอติดตามข่าวเปิดตัวทาง LINE OA
+                </a>
+              </div>
+            </article>
+
+          </div>
+
+          <!-- จุดบอกตำแหน่ง 3 จุดด้านล่าง -->
+          <div class="flex items-center justify-center gap-2.5 mt-2" role="tablist" aria-label="เลือกกล่องเครื่องมือ">
+            <button type="button" class="qb-cf-dot w-3 h-3 rounded-full border border-[#4A6656] bg-[#4A6656] transition-all duration-300 cursor-pointer" data-slide="0" aria-label="แสดงกล่องที่ 01" aria-current="true"></button>
+            <button type="button" class="qb-cf-dot w-3 h-3 rounded-full border border-[#CBBFB0] bg-[#FAF8F5] hover:border-[#4A6656] transition-all duration-300 cursor-pointer" data-slide="1" aria-label="แสดงกล่องที่ 02" aria-current="false"></button>
+            <button type="button" class="qb-cf-dot w-3 h-3 rounded-full border border-[#CBBFB0] bg-[#FAF8F5] hover:border-[#4A6656] transition-all duration-300 cursor-pointer" data-slide="2" aria-label="แสดงกล่องที่ 03" aria-current="false"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+     
 
     <!-- ส่วนที่ 3: ขั้นตอนการใช้งาน 3 ขั้นตอนง่ายๆ -->
     <section id="steps" class="py-16 sm:py-20 bg-[#FAF8F5]">  <!-- section id="steps" พื้นหลังขาวอุ่น -->
